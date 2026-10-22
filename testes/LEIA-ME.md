@@ -40,6 +40,17 @@ cada critério isolado, os critérios somados na ordem em que são marcados, o
 sentido de cada um, a independência entre as colunas, o "último pedido" só onde
 há pedido, a volta para a ordem manual e a gravação no `localStorage`.
 
+A **via do cliente da ficha do pedido** (botão *PDF cliente*) e o **nome
+automático do arquivo** também foram verificados em navegador de verdade
+(Chromium): a via do cliente sai sem logo, representante, nome do funil,
+comissão, linha do produto, dados bancários e autor de comentário; as duas vias
+trocam o título da página para `<cliente> pedido <nº>` só durante a impressão
+(e devolvem depois); a página sai com `@page{margin:0}` e a margem repetida em
+toda folha; pedido com 45 itens quebra direito em duas páginas; e a data só com
+dia (`2026-10-14`) aparece como 14/10, não 13/10. As suítes em jsdom continuam
+abrindo a ficha sem dizer a via, o que cai na via do fornecedor — por isso elas
+não mudaram.
+
 O `campos-novos.js` cobre a mudança da ficha do cliente: campos removidos,
 inscrição estadual, responsável da empresa, dados bancários, etapa automática,
 a ficha em PDF e o caso do banco que ainda não recebeu o

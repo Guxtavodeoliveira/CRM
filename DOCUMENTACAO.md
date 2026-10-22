@@ -46,8 +46,9 @@ O sistema serve para ele:
   e-mail) com prazo, e comentar nelas depois do que aconteceu;
 - ver a **agenda do dia** (hoje / amanhã / período) do que está em aberto;
 - lançar **pedidos** com itens, quantidade, preço, forma de pagamento e
-  **percentual de comissão**, gerando a **ficha do pedido em PDF** para mandar
-  para a empresa faturar;
+  **percentual de comissão**, gerando a **ficha do pedido em PDF** em duas vias:
+  a do fornecedor (para a empresa faturar) e a do cliente (sem logo,
+  representante, funil, comissão nem linha do produto);
 - tirar **relatório de vendas e comissões** por período.
 
 Ele **não é desenvolvedor**. Toda instrução para ele precisa ser passo a passo,
@@ -113,7 +114,7 @@ assets/js/banco.js         carrega do Supabase e sincroniza de volta; vários fu
 assets/js/board.js         kanban: colunas, cartões, arrastar, menu do botão direito
 assets/js/empresa.js       modal de cadastro/edição do cliente
 assets/js/negocio.js       modal do negócio: etapas, atividades, comentários
-assets/js/pedidos.js       aba Pedidos, modal do pedido, ficha em PDF
+assets/js/pedidos.js       aba Pedidos, modal do pedido, ficha em PDF (vias fornecedor e cliente)
 assets/js/agenda.js        painel Hoje / Amanhã / Período
 assets/js/relatorios.js    relatórios: vendas e comissões, clientes e produtos
 assets/js/segmentos.js     segmentos do negócio: cadastro por funil, chips no
@@ -382,6 +383,9 @@ Isto existe para ninguém desfazer sem saber o motivo.
 | UUID no cliente | id da tela = id do banco, sem tabela de conversão |
 | Comissão só como percentual | Corrigir a % reajusta relatório inteiro |
 | Comissão **fora** da ficha PDF por padrão | A ficha vai para a empresa; há caixa para incluir se for uso interno |
+| Via do cliente **sem** logo, representante, funil, comissão, linha do produto, dados bancários e autor de comentário | Pedido do dono: o cliente não pode ver que existe uma consultoria/representante no meio |
+| PDF sai com o nome `<cliente> pedido <nº>` | O Chrome/Edge usam `document.title` como nome sugerido do arquivo; `imprimirFolha()` troca o título só durante a impressão |
+| Ficha impressa com `@page{margin:0}` | Sem margem o navegador não imprime endereço do site/data/título; a margem visual vem do `thead`/`tfoot` vazios da `.folha-pagina`, que repetem em toda página |
 | Comissão em **verde**, não dourado | Depois do rebrand dourado, o valor desaparecia no meio da marca |
 | Botão principal **grafite**, não dourado | Dourado com texto branco dá 2,25:1 de contraste — ilegível |
 | Total do funil = pedido atual | Ao remover o campo "valor do negócio", os totais ficariam zerados |
@@ -463,7 +467,7 @@ importava. O que as originais cobriam, caso valha reconstruir em profundidade:
 | autenticação | regras de senha, erros traduzidos, links expirados, redirecionamentos |
 | banco | carregar do Supabase, gravar só o diferente, excluir, sessão expirada |
 | ajustes | remoções pedidas pelo dono, seletor de funis, período personalizado |
-| ficha | PDF do pedido, dados da empresa, comentários, comissão opcional |
+| ficha | PDF do pedido, dados da empresa, comentários, comissão opcional; via do cliente e nome do arquivo verificados em navegador real |
 | planilha | compatibilidade com o modelo .xlsx |
 
 **Uma armadilha do harness:** no modo banco, o `main.js` inicia a carga sozinho.
@@ -531,6 +535,12 @@ soltos nem pedir para ele editar código manualmente.
 - PDF é feito com **impressão do navegador** (`window.print` + CSS `@media
   print` isolando a folha), não com biblioteca. Ver `imprimirFolha()` em
   `relatorios.js`.
+  `imprimirFolha(id, { titulo, semCabecalho })`: `titulo` vira o nome do
+  arquivo ao salvar em PDF; `semCabecalho` injeta `@page{margin:0}` só durante
+  a impressão (usado pela ficha do pedido; os relatórios seguem com margem).
+- Datas só com dia (`"2026-10-14"`) passam por `dtLocal()`, que as lê no
+  horário local. `new Date("2026-10-14")` é meia-noite UTC e mostraria o dia
+  anterior no Brasil.
 - Toda cor nova precisa passar em contraste (mínimo 4,5:1 para texto). O dourado
   puro `#C9A961` **não passa** sobre branco; usar `--brand` (`#8F6725`).
 

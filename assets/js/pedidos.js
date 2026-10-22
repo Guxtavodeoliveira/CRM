@@ -165,8 +165,11 @@ function pedidoCard(p, ehAtual){
         <button class="cm ${pedidoComentAbertos.has(p.id) ? "on" : ""}" data-pedcoment="${p.id}">
           ${icon("chat",13,2)} Comentários${qtdCom ? ` (${qtdCom})` : ""}
         </button>
-        <button class="cm destaque" data-pedpdf="${p.id}" title="Gerar a ficha do pedido em PDF">
-          ${icon("doc",13,2)} PDF
+        <button class="cm destaque" data-pedpdf="${p.id}" title="Ficha completa para mandar ao fornecedor faturar">
+          ${icon("doc",13,2)} PDF fornecedor
+        </button>
+        <button class="cm destaque" data-pedpdfcli="${p.id}" title="Via do cliente: sem logo, representante, funil, comissão nem linha do produto">
+          ${icon("doc",13,2)} PDF cliente
         </button>
         <button class="cm" data-pededit="${p.id}">${icon("edit",13,2)} Editar</button>
         <button class="rm" data-peddel="${p.id}">Excluir</button>
@@ -227,7 +230,10 @@ function ligarPedidos(card){
   });
 
   box.querySelectorAll("[data-pedpdf]").forEach(b => {
-    b.onclick = () => abrirFichaPedido(card, b.dataset.pedpdf);
+    b.onclick = () => abrirFichaPedido(card, b.dataset.pedpdf, "fornecedor");
+  });
+  box.querySelectorAll("[data-pedpdfcli]").forEach(b => {
+    b.onclick = () => abrirFichaPedido(card, b.dataset.pedpdfcli, "cliente");
   });
 
   box.querySelectorAll("[data-pededit]").forEach(b => {
@@ -666,14 +672,33 @@ function ligarPedidoModal(){
 
 
 /* =========================================================
-   Ficha do pedido — para imprimir ou salvar em PDF e mandar
-   para a empresa faturar.
-   ========================================================= */
-let fichaComissao = false;    // por padrão a comissão NÃO vai na ficha
+   Ficha do pedido — para imprimir ou salvar em PDF.
 
-function abrirFichaPedido(card, pedidoId){
+   Duas vias, escolhidas no rodapé do pedido (ou na própria ficha):
+
+   - FORNECEDOR: a ficha completa que vai para a empresa faturar.
+     Logo, representante, funil, linha do produto e, se marcar,
+     a comissão.
+
+   - CLIENTE: a via que vai para o cliente. Não pode ter nada que
+     mostre que existe uma consultoria/representante no meio:
+     sem logo, sem representante, sem nome do funil, sem comissão,
+     sem a linha do produto (ex.: "Tinta · Premium"), sem dados
+     bancários e sem o autor dos comentários. Só os dados do
+     cliente, o produto com qtd e preço, os totais e o pagamento.
+
+   Nas duas vias o arquivo já sai com o nome
+   "<nome do cliente> pedido <nº>" e sem o cabeçalho/rodapé que o
+   navegador põe sozinho (endereço do site, data, título).
+   ========================================================= */
+let fichaComissao = false;      // por padrão a comissão NÃO vai na ficha
+let fichaVia = "fornecedor";    // "fornecedor" ou "cliente"
+let fichaComentCliente = true;  // comentários na via do cliente (só o texto)
+
+function abrirFichaPedido(card, pedidoId, via){
   const p = (card.pedidos || []).find(x => x.id === pedidoId);
   if(!p) return;
+  fichaVia = via === "cliente" ? "cliente" : "fornecedor";
   renderFicha(card, p);
   document.getElementById("fichaOverlay").classList.add("show");
 }
@@ -681,46 +706,35 @@ function fecharFicha(){
   document.getElementById("fichaOverlay").classList.remove("show");
 }
 
+/** Nome do arquivo do PDF: "<nome do cliente> pedido <nº>".
+    Tira só o que o Windows não aceita em nome de arquivo. */
+function nomeArquivoPedido(card, p){
+  const nome = String((card && card.nome) || "")
+    .replace(/[\\/:*?"<>|\u0000-\u001f]+/g, " ")
+    .replace(/\s+/g, " ")
+    .trim()
+    .replace(/[. ]+$/, "") || "Cliente";
+  return `${nome} pedido ${p.numero}`;
+}
+
 function linhaFicha(rot, val){
   if(!val) return "";
   return `<div class="fi-linha"><span>${esc(rot)}</span><b>${esc(val)}</b></div>`;
 }
 
-function renderFicha(card, p){
-  const total = totalPedido(p);
-  const comis = comissaoPedido(p);
-  const pecas = (p.itens||[]).reduce((s,it) => s + (Number(it.quantidade)||0), 0);
-
-  const endereco = [
+/* ---------------- pedaços da folha (iguais nas duas vias) ---------------- */
+function fichaEndereco(card){
+  return [
     card.rua && (card.rua + (card.numero_end ? ", " + card.numero_end : "")),
     card.complemento, card.bairro,
     [card.cidade, card.estado].filter(Boolean).join(" - "),
     card.cep && ("CEP " + card.cep),
     card.pais
   ].filter(Boolean).join(" · ");
+}
 
-  document.getElementById("fichaContent").innerHTML = `
-    <div class="modal-head">
-      <div class="avatar-sq">${icon("doc",20,1.9)}</div>
-      <div style="flex:1;min-width:0">
-        <h2>Ficha do pedido #${p.numero}</h2>
-        <div class="sub">${esc(card.nome)} · ${esc(fmtData(p.data) || "sem data")} · ${moeda(total)}</div>
-      </div>
-      <button class="icon-btn lg" id="fichaFechar" aria-label="Fechar">${icon("x",17,2.2)}</button>
-    </div>
-
-    <div class="modal-body">
-      <div class="folha" id="fichaFolha">
-
-        <div class="folha-topo">
-          <img src="img/logo.svg" alt="Gustavo de Oliveira" class="folha-logo">
-          <div class="folha-info">
-            <h3>Pedido nº ${p.numero}</h3>
-            <div>Data do pedido: <b>${esc(fmtData(p.data) || "—")}</b></div>
-            <div>Representante: <b>${esc(dados.usuario || "—")}</b>${dados.boardName ? " · " + esc(dados.boardName) : ""}</div>
-          </div>
-        </div>
-
+function fichaSecaoCliente(card){
+  return `
         <div class="fi-secao">
           <h4>Dados do cliente</h4>
           <div class="fi-grade">
@@ -730,20 +744,11 @@ function renderFicha(card, p){
             ${linhaFicha("Inscrição estadual", card.inscricaoEstadual)}
             ${linhaFicha("Responsável", card.responsavelEmpresa)}
           </div>
-        </div>
+        </div>`;
+}
 
-        ${(card.banco || card.agencia || card.contaCorrente || card.contaPoupanca || card.pix) ? `
-        <div class="fi-secao">
-          <h4>Dados bancários</h4>
-          <div class="fi-grade">
-            ${linhaFicha("Banco", card.banco)}
-            ${linhaFicha("Agência", card.agencia)}
-            ${linhaFicha("Conta corrente", card.contaCorrente)}
-            ${linhaFicha("Conta poupança", card.contaPoupanca)}
-            ${linhaFicha("Pix", card.pix)}
-          </div>
-        </div>` : ""}
-
+function fichaSecaoContato(card){
+  return `
         <div class="fi-secao">
           <h4>Contato</h4>
           <div class="fi-grade">
@@ -755,17 +760,25 @@ function renderFicha(card, p){
             ${linhaFicha("Ramal", card.ramal)}
             ${linhaFicha("Website", card.website)}
           </div>
-        </div>
+        </div>`;
+}
 
+function fichaSecaoEndereco(card){
+  const endereco = fichaEndereco(card);
+  return `
         <div class="fi-secao">
           <h4>Endereço de faturamento</h4>
           ${endereco
             ? `<p class="fi-endereco">${esc(endereco)}</p>`
             : `<p class="fi-endereco vazio">Endereço não cadastrado.</p>`}
-        </div>
+        </div>`;
+}
 
-        <div class="fi-secao">
-          <h4>Itens do pedido</h4>
+/** Tabela de itens + totais. comLinha = mostra a linha do produto
+    embaixo do nome (só na via do fornecedor). */
+function fichaItensETotais(p, comLinha){
+  const pecas = (p.itens||[]).reduce((s,it) => s + (Number(it.quantidade)||0), 0);
+  return `
           <table class="rel-tab">
             <thead>
               <tr>
@@ -775,7 +788,7 @@ function renderFicha(card, p){
             </thead>
             <tbody>
               ${(p.itens||[]).map((it,i) => {
-                const prod = (typeof produtoPorNome === "function") ? produtoPorNome(it.produto) : null;
+                const prod = (comLinha && typeof produtoPorNome === "function") ? produtoPorNome(it.produto) : null;
                 const cam = prod ? caminhoProduto(prod) : "";
                 return `
                 <tr>
@@ -792,29 +805,36 @@ function renderFicha(card, p){
           <div class="fi-totais">
             <div><span>Itens</span><b>${(p.itens||[]).length}</b></div>
             <div><span>Quantidade total</span><b>${pecas.toLocaleString("pt-BR")} un.</b></div>
-            <div class="destaque"><span>Total do pedido</span><b>${moeda(total)}</b></div>
-          </div>
+            <div class="destaque"><span>Total do pedido</span><b>${moeda(totalPedido(p))}</b></div>
+          </div>`;
+}
 
-          ${fichaComissao && p.comissaoPct ? `
-            <div class="fi-comis">Comissão do representante: ${esc(fmtPct(p.comissaoPct))} · <b>${moeda(comis)}</b></div>` : ""}
-        </div>
-
+function fichaSecaoPagamento(p){
+  return `
         <div class="fi-secao">
           <h4>Forma de pagamento</h4>
           <p class="fi-endereco">${p.formaPagamento ? esc(p.formaPagamento) : "Não informada."}</p>
-        </div>
+        </div>`;
+}
 
+/** comAutor = mostra quem escreveu e quando (só na via do fornecedor). */
+function fichaSecaoComentarios(p, comAutor){
+  const lista = (p.comentarios || []).filter(k => String(k.texto || "").trim());
+  return `
         <div class="fi-secao">
           <h4>Comentários</h4>
-          ${(p.comentarios||[]).length
-            ? `<ul class="fi-coments">${p.comentarios.map(k => `
+          ${lista.length
+            ? `<ul class="fi-coments">${lista.map(k => `
                 <li>
-                  <div class="fi-coment-topo">${esc(k.autor || "")} · ${esc(fmtLongo(k.criadoEm))}</div>
+                  ${comAutor ? `<div class="fi-coment-topo">${esc(k.autor || "")} · ${esc(fmtLongo(k.criadoEm))}</div>` : ""}
                   <div class="fi-coment-txt">${esc(k.texto)}</div>
                 </li>`).join("")}</ul>`
             : `<p class="fi-endereco vazio">Nenhum comentário neste pedido.</p>`}
-        </div>
+        </div>`;
+}
 
+function fichaFechamento(card, p){
+  return `
         <div class="fi-assinaturas">
           <div><span></span>Conferido por</div>
           <div><span></span>Aprovado por</div>
@@ -822,14 +842,126 @@ function renderFicha(card, p){
 
         <div class="rel-rodape">
           Emitido em ${esc(fmtLongo(new Date().toISOString()))} · Pedido #${p.numero} · ${esc(card.nome)}
+        </div>`;
+}
+
+/* ---------------- via do FORNECEDOR (ficha completa) ---------------- */
+function folhaFornecedor(card, p){
+  return `
+        <div class="folha-topo">
+          <img src="img/logo.svg" alt="Gustavo de Oliveira" class="folha-logo">
+          <div class="folha-info">
+            <h3>Pedido nº ${p.numero}</h3>
+            <div>Data do pedido: <b>${esc(fmtData(p.data) || "—")}</b></div>
+            <div>Representante: <b>${esc(dados.usuario || "—")}</b>${dados.boardName ? " · " + esc(dados.boardName) : ""}</div>
+          </div>
         </div>
+
+        ${fichaSecaoCliente(card)}
+
+        ${(card.banco || card.agencia || card.contaCorrente || card.contaPoupanca || card.pix) ? `
+        <div class="fi-secao">
+          <h4>Dados bancários</h4>
+          <div class="fi-grade">
+            ${linhaFicha("Banco", card.banco)}
+            ${linhaFicha("Agência", card.agencia)}
+            ${linhaFicha("Conta corrente", card.contaCorrente)}
+            ${linhaFicha("Conta poupança", card.contaPoupanca)}
+            ${linhaFicha("Pix", card.pix)}
+          </div>
+        </div>` : ""}
+
+        ${fichaSecaoContato(card)}
+        ${fichaSecaoEndereco(card)}
+
+        <div class="fi-secao fi-itens">
+          <h4>Itens do pedido</h4>
+          ${fichaItensETotais(p, true)}
+
+          ${fichaComissao && p.comissaoPct ? `
+            <div class="fi-comis">Comissão do representante: ${esc(fmtPct(p.comissaoPct))} · <b>${moeda(comissaoPedido(p))}</b></div>` : ""}
+        </div>
+
+        ${fichaSecaoPagamento(p)}
+        ${fichaSecaoComentarios(p, true)}
+        ${fichaFechamento(card, p)}`;
+}
+
+/* ---------------- via do CLIENTE (limpa) ----------------
+   Nada de logo, representante, funil, comissão, linha do
+   produto, dados bancários ou autor de comentário. */
+function folhaCliente(card, p){
+  return `
+        <div class="folha-topo folha-topo-cli">
+          <div class="folha-info">
+            <h3>Pedido nº ${p.numero}</h3>
+            <div>Data do pedido: <b>${esc(fmtData(p.data) || "—")}</b></div>
+          </div>
+        </div>
+
+        ${fichaSecaoCliente(card)}
+        ${fichaSecaoContato(card)}
+        ${fichaSecaoEndereco(card)}
+
+        <div class="fi-secao fi-itens">
+          <h4>Itens do pedido</h4>
+          ${fichaItensETotais(p, false)}
+        </div>
+
+        ${fichaSecaoPagamento(p)}
+        ${fichaComentCliente ? fichaSecaoComentarios(p, false) : ""}
+        ${fichaFechamento(card, p)}`;
+}
+
+/* ---------------- o modal da ficha ---------------- */
+function renderFicha(card, p){
+  const ehCliente = fichaVia === "cliente";
+  const total = totalPedido(p);
+  const arquivo = nomeArquivoPedido(card, p);
+
+  document.getElementById("fichaContent").innerHTML = `
+    <div class="modal-head">
+      <div class="avatar-sq">${icon("doc",20,1.9)}</div>
+      <div style="flex:1;min-width:0">
+        <h2>Ficha do pedido #${p.numero} · ${ehCliente ? "via do cliente" : "via do fornecedor"}</h2>
+        <div class="sub">${esc(card.nome)} · ${esc(fmtData(p.data) || "sem data")} · ${moeda(total)}</div>
+      </div>
+      <button class="icon-btn lg" id="fichaFechar" aria-label="Fechar">${icon("x",17,2.2)}</button>
+    </div>
+
+    <div class="modal-body">
+      <div class="fi-topo-tela nao-imprime">
+        <div class="fi-vias" role="group" aria-label="Qual via gerar">
+          <button type="button" data-fivia="fornecedor" class="${ehCliente ? "" : "on"}" aria-pressed="${!ehCliente}">Via do fornecedor</button>
+          <button type="button" data-fivia="cliente" class="${ehCliente ? "on" : ""}" aria-pressed="${ehCliente}">Via do cliente</button>
+        </div>
+        <div class="fi-aviso">
+          ${ehCliente
+            ? "Sem logo, representante, funil, comissão e linha do produto — pode mandar direto para o cliente."
+            : "Ficha completa para o fornecedor faturar."}
+          <span class="fi-arquivo">Arquivo: <b>${esc(arquivo)}.pdf</b></span>
+        </div>
+      </div>
+
+      <div class="folha" id="fichaFolha">
+        <table class="folha-pagina">
+          <thead class="folha-margem"><tr><td><div></div></td></tr></thead>
+          <tfoot class="folha-margem"><tr><td><div></div></td></tr></tfoot>
+          <tbody><tr><td class="folha-miolo">
+            ${ehCliente ? folhaCliente(card, p) : folhaFornecedor(card, p)}
+          </td></tr></tbody>
+        </table>
       </div>
     </div>
 
     <div class="modal-foot">
-      <label class="check left" title="Marque se a ficha for de uso interno">
-        <input type="checkbox" id="fichaComis" ${fichaComissao ? "checked" : ""}> Incluir minha comissão
-      </label>
+      ${ehCliente
+        ? `<label class="check left" title="Desmarque se algum comentário deste pedido for só para você">
+             <input type="checkbox" id="fichaComent" ${fichaComentCliente ? "checked" : ""}> Incluir comentários
+           </label>`
+        : `<label class="check left" title="Marque se a ficha for de uso interno">
+             <input type="checkbox" id="fichaComis" ${fichaComissao ? "checked" : ""}> Incluir minha comissão
+           </label>`}
       <button class="btn" id="fichaFechar2">Fechar</button>
       <button class="btn btn-primary" id="fichaPrint">${icon("doc",14,2)} Imprimir / Salvar PDF</button>
     </div>
@@ -837,9 +969,24 @@ function renderFicha(card, p){
 
   document.getElementById("fichaFechar").onclick = fecharFicha;
   document.getElementById("fichaFechar2").onclick = fecharFicha;
-  document.getElementById("fichaPrint").onclick = () => imprimirFolha("fichaOverlay");
-  document.getElementById("fichaComis").onchange = e => {
+  document.getElementById("fichaPrint").onclick = () =>
+    imprimirFolha("fichaOverlay", { titulo: arquivo, semCabecalho: true });
+
+  document.querySelectorAll("[data-fivia]").forEach(b => {
+    b.onclick = () => {
+      if(fichaVia === b.dataset.fivia) return;
+      fichaVia = b.dataset.fivia;
+      renderFicha(card, p);
+    };
+  });
+  const chkComis = document.getElementById("fichaComis");
+  if(chkComis) chkComis.onchange = e => {
     fichaComissao = e.target.checked;
+    renderFicha(card, p);
+  };
+  const chkComent = document.getElementById("fichaComent");
+  if(chkComent) chkComent.onchange = e => {
+    fichaComentCliente = e.target.checked;
     renderFicha(card, p);
   };
 }

@@ -170,13 +170,22 @@ Registra o que o cliente efetivamente fechou.
   **Total do pedido** e **Total comissão** —, tanto na hora de lançar quanto no card do
   pedido. No topo da aba fica o acumulado do cliente: quantos pedidos, total fechado e
   comissão gerada. Aceita vírgula (3,5) e o histórico pode ser ordenado por comissão.
-- **PDF do pedido**: o botão **PDF** no rodapé do pedido gera a *ficha do pedido*
-  para você imprimir ou salvar em PDF e mandar para a empresa faturar. Ela traz o
-  cabeçalho com número e data, os dados cadastrais do cliente (dados básicos,
-  contato e endereço de faturamento), a tabela de itens com totais, a forma de
-  pagamento, os comentários do pedido e espaço para assinatura.
-  A sua **comissão fica de fora por padrão** — tem uma caixa para incluir, caso a
-  ficha seja de uso interno.
+- **PDF do pedido — duas vias**: no rodapé do pedido há dois botões.
+  - **PDF fornecedor** gera a *ficha do pedido* para mandar para a empresa
+    faturar. Ela traz o cabeçalho com logo, número, data e representante, os
+    dados cadastrais do cliente (dados básicos, bancários, contato e endereço de
+    faturamento), a tabela de itens com a linha do produto e os totais, a forma
+    de pagamento, os comentários do pedido e espaço para assinatura.
+    A sua **comissão fica de fora por padrão** — tem uma caixa para incluir, caso
+    a ficha seja de uso interno.
+  - **PDF cliente** gera a via para mandar ao cliente, **sem nada que mostre a
+    consultoria**: sem logo, representante, nome do funil, comissão, linha do
+    produto, dados bancários nem autor dos comentários. Só dados do cliente,
+    produto, quantidade, preço, totais, pagamento e comentários (dá para
+    desmarcar). Dentro da ficha dá para trocar de via no seletor do topo.
+  - Nas duas, o arquivo já sai com o nome **`<cliente> pedido <nº>`** (ex.:
+    `SAINT LEEZ COMPANY LTDA pedido 3.pdf`) e sem o endereço do site e a data
+    que o navegador punha no topo e no rodapé.
 - **Comentários em cada pedido**, igual às atividades: prazo de entrega, combinação de
   frete, atraso da transportadora, o que for.
 - Você pode **editar** um pedido depois (mantém o número e os comentários) ou excluí-lo.

@@ -25,10 +25,10 @@ Assim os arquivos são trocados e o `.git` continua no lugar.
 
 ---
 
-## Desta vez NÃO tem SQL novo
+## Esta versão NÃO mexe no banco
 
-Esta atualização mexe só na tela: é substituir os arquivos e publicar. Se você
-ainda não rodou os SQL das versões anteriores, veja o fim deste arquivo.
+Não precisa rodar nada no Supabase. É só trocar os arquivos (jeito certo logo
+acima) e publicar.
 
 ---
 
@@ -43,7 +43,55 @@ antiga que ele guarda em cache.
 
 ---
 
-## O que mudou nesta versão
+## O que mudou nesta versão — PDF do cliente
+
+**Dois PDFs no pedido.** No rodapé de cada pedido, o antigo botão *PDF* virou
+dois:
+
+- **PDF fornecedor** — a ficha completa de sempre, para a empresa faturar:
+  logo, representante, funil, linha › sublinha do produto, dados bancários e,
+  se marcar a caixa, a comissão.
+- **PDF cliente** — a via para mandar para o cliente. **Não tem nada que mostre
+  que existe uma consultoria no meio**: sem logo, sem representante, sem nome
+  do funil, sem comissão, sem a linha do produto (só o nome do produto e o
+  preço), sem dados bancários e sem o nome de quem escreveu os comentários.
+  Tem os dados do cliente, contato, endereço de faturamento, itens com
+  quantidade e preço, totais, forma de pagamento, comentários (só o texto) e
+  as linhas de assinatura. Se algum comentário do pedido for só seu, desmarque
+  **Incluir comentários** antes de imprimir.
+
+Dentro da ficha também dá para trocar de uma via para a outra no seletor
+*Via do fornecedor / Via do cliente*, logo no topo.
+
+**Nome do arquivo automático.** Nas duas vias, ao clicar em *Imprimir / Salvar
+PDF* e escolher *Salvar como PDF*, o arquivo já vem com o nome do cliente
+cadastrado e o número do pedido — por exemplo **`SAINT LEEZ COMPANY LTDA
+pedido 3.pdf`**. A ficha mostra o nome que vai sair, embaixo do seletor.
+Caracteres que o Windows não aceita em nome de arquivo (`/ \ : * ? " < > |`)
+são trocados por espaço.
+
+**Sem o endereço do site no PDF.** As duas fichas agora saem sem o cabeçalho e
+o rodapé que o navegador colocava sozinho (endereço `shaliach.pages.dev`,
+data e título). Se em algum computador eles ainda aparecerem, na janela de
+impressão abra *Mais definições* e desmarque *Cabeçalhos e rodapés* — o
+navegador lembra da escolha.
+
+**Data do pedido corrigida.** Datas sem horário (a do pedido, início e
+conclusão do negócio, período do relatório) apareciam **um dia antes** — um
+pedido do dia 14 aparecia como 13. Agora mostram o dia certo. Nada foi
+alterado no banco: a data gravada sempre esteve certa, só a exibição errava.
+
+**Pedido grande.** Quando o pedido tem muitos itens, a tabela começa já na
+primeira página e continua na seguinte, em vez de pular inteira para a
+página 2.
+
+Nada mais mudou: negócios, segmentos, produtos, agenda, relatórios e comissões
+continuam iguais.
+
+---
+
+## Versão anterior — ordenar os cartões da etapa
+
 
 **Ordenar os cartões dentro de cada etapa.** Embaixo do nome de cada coluna do
 funil apareceu um botãozinho **Ordenar**. Cada etapa tem a sua própria

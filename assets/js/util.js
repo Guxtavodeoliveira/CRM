@@ -129,7 +129,11 @@ const MESES = ["jan","fev","mar","abr","mai","jun","jul","ago","set","out","nov"
 
 function dtLocal(iso){
   if(!iso) return null;
-  const d = new Date(iso);
+  // Só a data ("2026-10-14", como vem do pedido e do banco): o navegador lê
+  // como meia-noite em UTC, o que no Brasil vira o DIA ANTERIOR (13/10).
+  // Aqui ela vira meia-noite no horário local, e mostra o dia certo.
+  const soData = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(iso));
+  const d = soData ? new Date(+soData[1], +soData[2] - 1, +soData[3]) : new Date(iso);
   return isNaN(d) ? null : d;
 }
 function sameDay(a,b){ return a.toDateString() === b.toDateString(); }

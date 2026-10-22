@@ -1257,6 +1257,50 @@ select.inp{appearance:none;}
   display:block;border-top:1px solid var(--ink-2);margin-bottom:6px;height:1px;
 }
 
+/* ---- escolha da via (só na tela) ---- */
+.fi-topo-tela{margin:14px 0 4px;}
+.fi-vias{
+  display:inline-flex;gap:3px;padding:3px;
+  background:var(--bg);border:1px solid var(--line);border-radius:999px;
+}
+.fi-vias button{
+  border:none;background:none;cursor:pointer;
+  padding:6px 15px;border-radius:999px;
+  font-size:12.5px;font-weight:700;color:var(--muted);
+}
+.fi-vias button:hover{color:var(--ink);}
+.fi-vias button.on{background:#fff;color:var(--ink);box-shadow:var(--sh-1);}
+.fi-aviso{margin-top:8px;font-size:12px;line-height:1.55;color:var(--muted);}
+.fi-arquivo{display:block;}
+.fi-arquivo b{color:var(--ink-2);font-weight:700;overflow-wrap:anywhere;}
+
+/* via do cliente: topo sem logo */
+.folha-topo-cli{padding-top:6px;}
+
+/* ---- "papel" da ficha: margem dentro da folha ----
+   Na impressão da ficha a página fica sem margem (@page margin:0)
+   para o navegador não pôr endereço do site e data no topo/rodapé.
+   O espaço em branco de cima e de baixo vem do thead/tfoot vazios,
+   que o navegador repete em toda página; o dos lados, do padding. */
+.folha-pagina{width:100%;border-collapse:collapse;border-spacing:0;}
+.folha-pagina > tbody > tr > td{padding:0;vertical-align:top;}
+.folha-margem{display:none;}
+
+@media print{
+  /* papel branco mesmo com "Gráficos de plano de fundo" ligado */
+  html:has(body.imprimindo), body.imprimindo{background:#fff !important;}
+  /* pedido grande: os itens podem começar na 1ª página e continuar na
+     seguinte (linha por linha), em vez de pular tudo para a página 2 */
+  .fi-secao.fi-itens{page-break-inside:auto;break-inside:auto;}
+  .fi-secao h4{page-break-after:avoid;break-after:avoid;}
+  body.imprimindo-sem-margem thead.folha-margem{display:table-header-group;}
+  body.imprimindo-sem-margem tfoot.folha-margem{display:table-footer-group;}
+  body.imprimindo-sem-margem .folha-margem td{padding:0;border:none;}
+  body.imprimindo-sem-margem thead.folha-margem div{height:14mm;}
+  body.imprimindo-sem-margem tfoot.folha-margem div{height:12mm;}
+  body.imprimindo-sem-margem .folha-pagina > tbody > tr > td.folha-miolo{padding:0 13mm;}
+}
+
 @media print{
   .fi-secao{page-break-inside:avoid;}
   .fi-assinaturas{page-break-inside:avoid;}

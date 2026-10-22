@@ -17,3 +17,11 @@ Thumbs.db
 desktop.ini
 .DS_Store
 *.tmp
+
+# Log do publicar.bat e arquivos do conserto de uso unico
+publicar-log.txt
+CONSERTAR-ENVIO.bat
+atualizacao-crm.zip
+
+# Copia antiga do projeto que ficou dentro da pasta (tem .git proprio)
+/crm/

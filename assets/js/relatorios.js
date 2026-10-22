@@ -263,15 +263,38 @@ function ligarRelVendas(){
 }
 
 /* ---------------- impressão / PDF ---------------- */
-/** Isola a folha indicada e abre a impressão do navegador. */
-function imprimirFolha(idOverlay){
+/** Isola a folha indicada e abre a impressão do navegador.
+    opcoes.titulo       → nome sugerido do arquivo ao "Salvar como PDF"
+                          (o Chrome/Edge usam o título da página para isso)
+    opcoes.semCabecalho → página sem margem, para o navegador não
+                          imprimir endereço do site, data e título no
+                          topo/rodapé; a margem vira espaço dentro da folha */
+function imprimirFolha(idOverlay, opcoes){
+  const op = opcoes || {};
   const ov = document.getElementById(idOverlay);
   if(!ov) return;
+
+  const tituloAntes = document.title;
+  if(op.titulo) document.title = op.titulo;
+
+  let estiloPagina = null;
+  if(op.semCabecalho){
+    estiloPagina = document.createElement("style");
+    estiloPagina.textContent = "@media print{ @page{ size:A4; margin:0; } }";
+    document.head.appendChild(estiloPagina);
+    document.body.classList.add("imprimindo-sem-margem");
+  }
+
   ov.classList.add("para-imprimir");
   document.body.classList.add("imprimindo");
+  let limpo = false;
   const limpar = () => {
-    document.body.classList.remove("imprimindo");
+    if(limpo) return;
+    limpo = true;
+    document.body.classList.remove("imprimindo", "imprimindo-sem-margem");
     ov.classList.remove("para-imprimir");
+    if(estiloPagina) estiloPagina.remove();
+    if(op.titulo) document.title = tituloAntes;
     window.removeEventListener("afterprint", limpar);
   };
   window.addEventListener("afterprint", limpar);
