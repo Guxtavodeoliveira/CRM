@@ -78,6 +78,7 @@ ligarFunis();
 ligarEscolhaPeriodo();
 ligarFicha();
 ligarRelatorios();
+ligarVendasPeriodo();
 ligarSegmentos();
 ligarProdutos();
 ligarOrdenacao();

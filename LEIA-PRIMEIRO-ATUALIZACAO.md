@@ -1,49 +1,62 @@
-# Leia isto antes de substituir a pasta
+# Leia isto primeiro
 
-## ATENÇÃO: não apague a pasta antiga
+## Como as atualizações chegam agora
 
-Agora a sua pasta `crm` tem dentro dela uma pasta **oculta chamada `.git`**.
-É ela que guarda a ligação com o GitHub e faz o `publicar.bat` funcionar.
+Desde dezembro/2026 o Claude tem acesso ao repositório do CRM no GitHub e
+**envia as mudanças direto**. O Cloudflare republica sozinho em cerca de
+1 minuto. Do seu lado é só abrir o site e apertar **Ctrl+Shift+R** para o
+navegador largar a versão antiga que ele guarda em cache.
 
-Se você **apagar a pasta e extrair a nova no lugar**, essa ligação some, e o
-`publicar.bat` vai dizer *"esta pasta ainda nao foi conectada ao GitHub"*.
-
-### O jeito certo de substituir
-
-1. Descompacte o zip novo em qualquer lugar (a Área de Trabalho serve).
-2. Abra a pasta `crm` que saiu do zip e selecione **tudo** que está dentro
-   dela (Ctrl+A) — os arquivos e as pastas `assets`, `banco`, `img`, `testes`.
-3. Copie (Ctrl+C).
-4. Abra a sua pasta `crm` de sempre, em
-   `D:\TRABALHO\...\CRM_GUSTAVO_FINAL\CRM GUSTAVO FINAL\crm`, e cole (Ctrl+V).
-5. Quando o Windows perguntar, escolha **Substituir os arquivos no destino**.
-
-Assim os arquivos são trocados e o `.git` continua no lugar.
-
-> Se mesmo assim der o erro de "não conectada ao GitHub", não tem problema:
-> é só rodar de novo os comandos do `COMANDOS-GIT.md`.
+**A pasta `crm` do seu computador fica para trás** quando o envio é feito
+direto. Ela não é usada pelo site, então não atrapalha nada. Mas **não rode o
+`publicar.bat` nela sem atualizar antes** — senão volta o erro de "o GitHub
+tem uma versão mais nova". Para atualizar a pasta, peça no chat ou rode
+`git pull` dentro dela.
 
 ---
 
 ## Esta versão NÃO mexe no banco
 
-Não precisa rodar nada no Supabase. É só trocar os arquivos (jeito certo logo
-acima) e publicar.
+Não precisa rodar nada no Supabase.
 
 ---
 
-## Publicar
+## O que mudou nesta versão — vendas do período no topo
 
-Dois cliques no **`publicar.bat`**. Ele pergunta uma descrição da mudança
-(pode apertar Enter), envia para o GitHub e o Cloudflare republica sozinho em
-cerca de 1 minuto.
+**"Vendas" ao lado do total.** Na barra de cima, depois do total de sempre
+(*R$ … · N negócios*), apareceu **Vendas R$ … [dez/2026]**.
 
-Depois, no site, aperte **Ctrl+Shift+R** para o navegador largar a versão
-antiga que ele guarda em cache.
+- O total de sempre **continua igual**: ele soma só o **pedido atual** de cada
+  negócio — por isso não batia com o que foi vendido.
+- O **Vendas** soma **todos os pedidos**, o atual e os antigos que ficam no
+  histórico do negócio, cuja **data do pedido** cai no período escolhido.
+- **Período padrão:** do dia 1 ao último dia do mês corrente. Toda vez que o
+  CRM é aberto ele volta para o mês corrente.
+- **Trocar o período:** clique no botão com o calendário (*dez/2026*). Tem os
+  atalhos *Este mês*, *Mês passado* e *Este ano*, e os campos **De** e **Até**
+  para qualquer intervalo. Ali também aparece quantos pedidos entraram na soma.
+  Deixar o **De** vazio soma desde o primeiro pedido; deixar o **Até** vazio
+  soma até o último.
+- **Segue os filtros do funil:** a busca e os filtros de segmento, estado e
+  cidade valem para os dois totais. Sem filtro nenhum, é o funil inteiro — o
+  mesmo número do relatório *Vendas e comissões* no mesmo período.
+- **Nada muda nos pedidos:** o pedido ativo continua sendo um só, e os antigos
+  continuam na lista do histórico.
+
+**Todas as vendas carregam.** O Supabase entrega no máximo 1000 linhas por
+consulta. Quando pedidos, itens de pedido, atividades ou comentários passassem
+disso, o resto não vinha para a tela — e a soma das vendas ficaria menor do que
+a real, sem aviso. Agora o CRM busca em páginas de 1000 até acabar.
+
+**Barra de cima em telas menores.** Com o *Vendas* do lado, a barra precisa de
+mais espaço. Em notebook ela vai enxugando sozinha: some o nome do usuário (fica
+a bolinha com as iniciais), depois o texto "Salvo na nuvem" (fica o ponto
+verde) e, abaixo de 1100px, o logo vira só o monograma. No celular os totais
+descem para uma segunda linha — antes eles ficavam por cima do logo.
 
 ---
 
-## O que mudou nesta versão — PDF do cliente
+## Versão anterior — PDF do cliente
 
 **Dois PDFs no pedido.** No rodapé de cada pedido, o antigo botão *PDF* virou
 dois:
@@ -137,3 +150,30 @@ algum deles, rode agora (SQL Editor → New query → colar → Run):
   cliente.
 - **`banco/atualizar-segmentos.sql`** — os segmentos coloridos do negócio.
 - **`banco/atualizar-produtos.sql`** — a tabela de preços desta versão.
+
+---
+
+## Se um dia precisar substituir a pasta à mão
+
+### Não apague a pasta antiga
+
+Agora a sua pasta `crm` tem dentro dela uma pasta **oculta chamada `.git`**.
+É ela que guarda a ligação com o GitHub e faz o `publicar.bat` funcionar.
+
+Se você **apagar a pasta e extrair a nova no lugar**, essa ligação some, e o
+`publicar.bat` vai dizer *"esta pasta ainda nao foi conectada ao GitHub"*.
+
+### O jeito certo de substituir
+
+1. Descompacte o zip novo em qualquer lugar (a Área de Trabalho serve).
+2. Abra a pasta `crm` que saiu do zip e selecione **tudo** que está dentro
+   dela (Ctrl+A) — os arquivos e as pastas `assets`, `banco`, `img`, `testes`.
+3. Copie (Ctrl+C).
+4. Abra a sua pasta `crm` de sempre, em
+   `D:\TRABALHO\...\CRM_GUSTAVO_FINAL\CRM GUSTAVO FINAL\crm`, e cole (Ctrl+V).
+5. Quando o Windows perguntar, escolha **Substituir os arquivos no destino**.
+
+Assim os arquivos são trocados e o `.git` continua no lugar.
+
+> Se mesmo assim der o erro de "não conectada ao GitHub", não tem problema:
+> é só rodar de novo os comandos do `COMANDOS-GIT.md`.

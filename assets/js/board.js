@@ -16,6 +16,8 @@ function render(){
   document.getElementById("totalValue").textContent = moeda(total);
   document.getElementById("totalCount").textContent =
     visiveis.length + (visiveis.length === 1 ? " negócio" : " negócios");
+  // vendas do período (todos os pedidos, atual + antigos) — vendas-periodo.js
+  if(typeof atualizarVendasPeriodo === "function") atualizarVendasPeriodo(visiveis);
 
   const board = document.getElementById("board");
   board.innerHTML = "";

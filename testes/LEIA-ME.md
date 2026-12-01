@@ -51,6 +51,16 @@ dia (`2026-10-14`) aparece como 14/10, não 13/10. As suítes em jsdom continuam
 abrindo a ficha sem dizer a via, o que cai na via do fornecedor — por isso elas
 não mudaram.
 
+O **"Vendas" da barra de cima** (`vendas-periodo.js`) foi verificado em
+navegador de verdade (Chromium) com pedidos em meses diferentes, ativos e do
+histórico: período padrão = mês corrente; soma do atual + antigos do mês;
+atalhos *mês passado* e *este ano*; De/Até livres, vazios e invertidos; busca
+do funil; pedido novo entrando na hora; volta ao mês corrente ao recarregar; o
+total antigo e o pedido ativo de cada negócio sem mudança. A leitura em páginas
+(`lerTudo()` do `banco.js`) foi testada com o `supabase.js` embutido e um
+servidor falso que corta em 1000 linhas: 2345 linhas lidas em 3 páginas, sem
+repetir nem pular, filtros e ordem mantidos.
+
 O `campos-novos.js` cobre a mudança da ficha do cliente: campos removidos,
 inscrição estadual, responsável da empresa, dados bancários, etapa automática,
 a ficha em PDF e o caso do banco que ainda não recebeu o

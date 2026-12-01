@@ -112,6 +112,29 @@ async function lerProdutos(funilId){
 /* =========================================================
    CARREGAR
    ========================================================= */
+
+/* O Supabase devolve no máximo 1000 linhas por consulta (padrão do
+   projeto). Com o tempo, pedidos, itens, atividades e comentários
+   passam disso e o que sobrava simplesmente não vinha — e a soma das
+   vendas ficaria menor do que a real, sem aviso. Aqui cada consulta
+   é lida em páginas de 1000 até acabar. Para as páginas não pularem
+   nem repetirem linha, a ordem termina pelo id — menos em pessoas e
+   opções, que nunca tiveram ordem e aparecem na ordem do banco (lá o
+   desempate mudaria a ordem dos contatos na tela). */
+const LINHAS_POR_PAGINA = 1000;
+async function lerTudo(montarConsulta, desempatarPorId = true){
+  const linhas = [];
+  for(let de = 0; ; de += LINHAS_POR_PAGINA){
+    let consulta = montarConsulta();
+    if(desempatarPorId) consulta = consulta.order("id");
+    const r = await consulta.range(de, de + LINHAS_POR_PAGINA - 1);
+    if(r.error) return { data: null, error: r.error };
+    const pagina = r.data || [];
+    linhas.push(...pagina);
+    if(pagina.length < LINHAS_POR_PAGINA) return { data: linhas, error: null };
+  }
+}
+
 async function carregarDoBanco(){
   const { data: { user } } = await sb.auth.getUser();
   if(!user) { location.replace("login.html"); return null; }
@@ -144,15 +167,15 @@ async function carregarDoBanco(){
   // --- tudo em paralelo ---
   const [etapas, negocios, clientes, pessoas, atividades, pedidos, itens, comentarios, opcoes] =
     await Promise.all([
-      sb.from("etapas").select("*").eq("funil_id", funilAtual.id).order("posicao"),
-      sb.from("negocios").select("*").eq("funil_id", funilAtual.id).order("posicao"),
-      sb.from("clientes").select("*"),
-      sb.from("pessoas").select("*"),
-      sb.from("atividades").select("*"),
-      sb.from("pedidos").select("*").order("numero"),
-      sb.from("pedido_itens").select("*").order("posicao"),
-      sb.from("comentarios").select("*").order("criado_em"),
-      sb.from("opcoes").select("*")
+      lerTudo(() => sb.from("etapas").select("*").eq("funil_id", funilAtual.id).order("posicao")),
+      lerTudo(() => sb.from("negocios").select("*").eq("funil_id", funilAtual.id).order("posicao")),
+      lerTudo(() => sb.from("clientes").select("*")),
+      lerTudo(() => sb.from("pessoas").select("*"), false),
+      lerTudo(() => sb.from("atividades").select("*")),
+      lerTudo(() => sb.from("pedidos").select("*").order("numero")),
+      lerTudo(() => sb.from("pedido_itens").select("*").order("posicao")),
+      lerTudo(() => sb.from("comentarios").select("*").order("criado_em")),
+      lerTudo(() => sb.from("opcoes").select("*"), false)
     ]);
 
   for(const r of [etapas, negocios, clientes, pessoas, atividades, pedidos, itens, comentarios, opcoes]){

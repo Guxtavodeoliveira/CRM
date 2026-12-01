@@ -110,13 +110,14 @@ assets/js/util.js          uid (UUID), datas, moeda, máscaras, ícones, toast,
                            CORES_SEGMENTO (paleta fixa dos segmentos)
 assets/js/storage.js       modelo de dados, normalização/migração, gravação em
                            arquivo .json (modo local) e roteamento p/ o banco
-assets/js/banco.js         carrega do Supabase e sincroniza de volta; vários funis
+assets/js/banco.js         carrega do Supabase (em páginas de 1000) e sincroniza; vários funis
 assets/js/board.js         kanban: colunas, cartões, arrastar, menu do botão direito
 assets/js/empresa.js       modal de cadastro/edição do cliente
 assets/js/negocio.js       modal do negócio: etapas, atividades, comentários
 assets/js/pedidos.js       aba Pedidos, modal do pedido, ficha em PDF (vias fornecedor e cliente)
 assets/js/agenda.js        painel Hoje / Amanhã / Período
 assets/js/relatorios.js    relatórios: vendas e comissões, clientes e produtos
+assets/js/vendas-periodo.js  "Vendas" na barra de cima: soma todos os pedidos do período
 assets/js/segmentos.js     segmentos do negócio: cadastro por funil, chips no
                            cartão e filtro do quadro (segmento, estado, cidade)
 assets/js/produtos.js      tabela de preços do funil: linhas, sublinhas, produtos
@@ -389,6 +390,8 @@ Isto existe para ninguém desfazer sem saber o motivo.
 | Comissão em **verde**, não dourado | Depois do rebrand dourado, o valor desaparecia no meio da marca |
 | Botão principal **grafite**, não dourado | Dourado com texto branco dá 2,25:1 de contraste — ilegível |
 | Total do funil = pedido atual | Ao remover o campo "valor do negócio", os totais ficariam zerados |
+| "Vendas" do topo = todos os pedidos (atual + histórico) com data no período | O total do funil só olha o pedido atual e não bate com o vendido. Período padrão: mês corrente, sem gravar a escolha (sempre abre no mês). Segue `cardsFiltrados()`, igual ao total do lado. Data comparada como texto `AAAA-MM-DD` (sem fuso) |
+| `lerTudo()` lê cada tabela em páginas de 1000 | O Supabase corta em 1000 linhas por consulta; sem isso, pedidos/itens/atividades além disso sumiam da tela e das somas. Ordem termina por `id` para as páginas não pularem linha — menos `pessoas` e `opcoes`, que nunca tiveram ordem |
 | Exportar/Importar JSON mantido | Backup portátil e saída de emergência se o serviço cair |
 | Cliente compartilhado, negócio por funil | Pedido explícito: reaproveitar cadastro sem misturar funis |
 | `posicao` no cartão | Ordem/prioridade dentro da coluna, e vai junto para o banco |

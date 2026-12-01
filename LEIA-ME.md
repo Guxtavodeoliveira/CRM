@@ -51,7 +51,13 @@ você tem backup automático. Só não deixe o CRM aberto em dois computadores a
 - Arrastar cartões entre etapas; renomear, reordenar e excluir etapas.
 - Buscar por nome, CNPJ, telefone, cidade, produto ou pessoa de contato.
 - Filtrar por Em andamento / Ganhos / Perdidos.
-- Total em R$ por etapa e no funil inteiro.
+- Total em R$ por etapa e no funil inteiro (soma o **pedido atual** de cada negócio).
+- **Vendas do período**, na barra de cima ao lado do total: soma **todos os
+  pedidos** — o atual e os antigos do histórico — com data dentro do período.
+  Abre sempre no mês corrente (dia 1 ao último dia); no botão do calendário dá
+  para trocar (*Este mês*, *Mês passado*, *Este ano* ou **De/Até** livre) e ver
+  quantos pedidos entraram. Segue a busca e os filtros de segmento, estado e
+  cidade.
 
 **Clique com o botão direito em um cartão**
 - Abrir negócio, editar empresa;

@@ -39,6 +39,7 @@
   <header class="topbar">
     <div class="brand">
       <img src="img/logo-barra.svg" alt="Gustavo de Oliveira" class="brand-logo">
+      <img src="img/logo-icone.svg" alt="Gustavo de Oliveira" class="brand-icone">
       <span class="brand-sep"></span>
 
       <div class="menu-wrap" id="funilWrap">
@@ -63,9 +64,38 @@
       <input id="boardName" value="Meu funil" aria-label="Nome do funil" class="hidden">
     </div>
 
-    <div class="topbar-metric">
+    <div class="topbar-metric" title="Soma do pedido atual de cada negócio do funil">
       <span id="totalValue">R$ 0,00</span>
       <span class="pill" id="totalCount">0 negócios</span>
+    </div>
+
+    <!-- Vendas do período: soma TODOS os pedidos (atual + antigos) com data no período -->
+    <div class="topbar-metric tv-wrap" id="vendasWrap">
+      <span class="tv-rot">Vendas</span>
+      <b class="tv-valor" id="vendasValor">R$ 0,00</b>
+      <button class="tv-btn" id="vendasBtn" aria-haspopup="true" aria-expanded="false" aria-controls="vendasPop" title="Escolher o período das vendas">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>
+        <span id="vendasPeriodo">este mês</span>
+        <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+      </button>
+
+      <div class="tv-pop" id="vendasPop" role="dialog" aria-label="Período das vendas">
+        <div class="tv-pop-head">Vendas no período</div>
+        <div class="seg tv-atalhos">
+          <button type="button" data-vper="mes">Este mês</button>
+          <button type="button" data-vper="mes_ant">Mês passado</button>
+          <button type="button" data-vper="ano">Este ano</button>
+        </div>
+        <div class="tv-datas">
+          <label>De <input type="date" class="inp" id="vendasDe"></label>
+          <label>Até <input type="date" class="inp" id="vendasAte"></label>
+        </div>
+        <div class="tv-resumo">
+          <span id="vendasQtd">0 pedidos</span>
+          <b id="vendasValor2">R$ 0,00</b>
+        </div>
+        <p class="tv-ajuda">Soma todos os pedidos — o atual e os antigos do histórico — com data dentro do período. Segue a busca e os filtros do funil.</p>
+      </div>
     </div>
 
     <div class="topbar-spacer"></div>
@@ -769,6 +799,7 @@
 <script src="assets/js/negocio.js"></script>
 <script src="assets/js/pedidos.js"></script>
 <script src="assets/js/relatorios.js"></script>
+<script src="assets/js/vendas-periodo.js"></script>
 <script src="assets/js/segmentos.js"></script>
 <script src="assets/js/produtos.js"></script>
 <script src="assets/js/ordenacao.js"></script>
