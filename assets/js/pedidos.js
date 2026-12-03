@@ -663,9 +663,6 @@ function ligarPedidoModal(){
   document.getElementById("pedAddItem").onclick = addItemPedido;
   document.getElementById("ped_comis").addEventListener("input", atualizarTotais);
   document.getElementById("pedidoOverlay").addEventListener("click", e => {
-    if(e.target.id === "pedidoOverlay") fecharPedidoModal();
-  });
-  document.getElementById("pedidoOverlay").addEventListener("click", e => {
     if(!e.target.closest(".it-prod")) fecharListasProduto();
   }, true);
 }
@@ -992,7 +989,5 @@ function renderFicha(card, p){
 }
 
 function ligarFicha(){
-  const ov = document.getElementById("fichaOverlay");
-  if(!ov) return;
-  ov.addEventListener("click", e => { if(e.target.id === "fichaOverlay") fecharFicha(); });
+  // a ficha só fecha pelo X ou pelo botão Fechar (clique fora não fecha mais)
 }

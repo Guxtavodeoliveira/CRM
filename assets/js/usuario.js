@@ -70,9 +70,6 @@ function ligarUsuario(){
   document.getElementById("perfilFechar").onclick = fecharPerfil;
   document.getElementById("perfilCancelar").onclick = fecharPerfil;
   document.getElementById("perfilSalvar").onclick = salvarMeusDados;
-  document.getElementById("perfilOverlay").addEventListener("click", e => {
-    if(e.target.id === "perfilOverlay") fecharPerfil();
-  });
   bindMask(document.getElementById("pf_telefone"), maskFone);
 }
 

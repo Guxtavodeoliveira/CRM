@@ -452,7 +452,6 @@ function ligarSegmentos(){
     document.getElementById("segNome").onkeydown = e => {
       if(e.key === "Enter"){ e.preventDefault(); salvarSegmento(); }
     };
-    ov.addEventListener("click", e => { if(e.target.id === "segOverlay") fecharCadastroSegmentos(); });
   }
 
   /* menu de segmentos do filtro */

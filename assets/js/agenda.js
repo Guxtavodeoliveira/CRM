@@ -88,7 +88,6 @@ function ligarEscolhaPeriodo(){
   if(!ov) return;
   document.getElementById("perFechar").onclick = fecharEscolhaPeriodo;
   document.getElementById("perCancelar").onclick = fecharEscolhaPeriodo;
-  ov.addEventListener("click", e => { if(e.target.id === "periodoOverlay") fecharEscolhaPeriodo(); });
 
   ov.querySelectorAll("[data-peratalho]").forEach(b => {
     b.onclick = () => {

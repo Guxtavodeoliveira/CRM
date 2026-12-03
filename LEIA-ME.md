@@ -222,7 +222,7 @@ Registra o que o cliente efetivamente fechou.
 |---|---|
 | `Ctrl + K` | vai para a busca |
 | `Ctrl + S` | grava no arquivo agora |
-| `Esc` | fecha o modal aberto |
+| `Esc` | fecha menus e listas (as janelas **não** fecham com Esc nem com clique fora — só no **X** ou em Fechar/Cancelar) |
 | Botão direito no cartão | menu de ações e agendamentos |
 | `Ctrl + Enter` | envia o comentário que você está escrevendo |
 | Arrastar cartão na vertical | muda a prioridade dentro da coluna |

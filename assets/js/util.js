@@ -289,7 +289,6 @@ function confirmar(texto, opts){
     };
     yes.onclick = () => fim(true);
     no.onclick  = () => fim(false);
-    ov.onclick = e => { if(e.target === ov) fim(false); };
     setTimeout(() => yes.focus(), 60);
   });
 }
@@ -313,7 +312,6 @@ function pedirTexto(titulo, label, valor){
     yes.onclick = () => fim(inp.value.trim() || null);
     no.onclick  = () => fim(null);
     inp.onkeydown = e => { if(e.key === "Enter") fim(inp.value.trim() || null); };
-    ov.onclick = e => { if(e.target === ov) fim(null); };
     setTimeout(() => { inp.focus(); inp.select(); }, 60);
   });
 }

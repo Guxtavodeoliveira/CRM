@@ -21,7 +21,24 @@ Não precisa rodar nada no Supabase.
 
 ---
 
-## O que mudou nesta versão — vendas do período no topo
+## O que mudou nesta versão — janelas só fecham no X
+
+**Nenhuma janela fecha mais sozinha.** Cadastro e edição de cliente, negócio,
+novo pedido, agendar atividade, ficha do pedido, relatórios, agenda, tabela de
+preços, segmentos, meus dados e as caixinhas de confirmação: **clicar fora não
+fecha** e **o Esc não fecha**. Elas só fecham no **X** do canto ou nos botões
+**Fechar** / **Cancelar** do rodapé.
+
+Antes, um clique fora da janela — ou selecionar um texto num campo e soltar o
+mouse fora dela, ou apertar Esc para fechar a sugestão de preenchimento do
+Chrome — fechava tudo e perdia o que estava digitado.
+
+Os **menus** (Relatórios, funis, ordenação, segmentos, o período das vendas)
+continuam fechando com clique fora e com Esc: neles não tem nada para perder.
+
+---
+
+## Versão anterior — vendas do período no topo
 
 **"Vendas" ao lado do total.** Na barra de cima, depois do total de sempre
 (*R$ … · N negócios*), apareceu **Vendas R$ … [dez/2026]**.

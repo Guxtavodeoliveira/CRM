@@ -662,9 +662,6 @@ function ligarAgendar(){
   document.getElementById("schedClose").onclick = fecharAgendar;
   document.getElementById("schedCancel").onclick = fecharAgendar;
   document.getElementById("schedSave").onclick = salvarAgendar;
-  document.getElementById("schedOverlay").addEventListener("click", e => {
-    if(e.target.id === "schedOverlay") fecharAgendar();
-  });
   document.getElementById("s_tipo").onchange = e => {
     const t = ACT_TYPES[e.target.value];
     const ic = document.getElementById("schedIcon");

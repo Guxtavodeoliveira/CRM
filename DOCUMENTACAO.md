@@ -391,6 +391,7 @@ Isto existe para ninguém desfazer sem saber o motivo.
 | Botão principal **grafite**, não dourado | Dourado com texto branco dá 2,25:1 de contraste — ilegível |
 | Total do funil = pedido atual | Ao remover o campo "valor do negócio", os totais ficariam zerados |
 | "Vendas" do topo = todos os pedidos (atual + histórico) com data no período | O total do funil só olha o pedido atual e não bate com o vendido. Período padrão: mês corrente, sem gravar a escolha (sempre abre no mês). Segue `cardsFiltrados()`, igual ao total do lado. Data comparada como texto `AAAA-MM-DD` (sem fuso) |
+| Modais só fecham pelo X ou por Fechar/Cancelar — nunca por clique fora nem Esc | Pedido do dono: clique fora (inclusive selecionar texto e soltar o mouse fora da janela) e o Esc que o Chrome usa para fechar o autopreenchimento faziam perder o que foi digitado. Menus e popovers continuam fechando com clique fora e Esc |
 | `lerTudo()` lê cada tabela em páginas de 1000 | O Supabase corta em 1000 linhas por consulta; sem isso, pedidos/itens/atividades além disso sumiam da tela e das somas. Ordem termina por `id` para as páginas não pularem linha — menos `pessoas` e `opcoes`, que nunca tiveram ordem |
 | Exportar/Importar JSON mantido | Backup portátil e saída de emergência se o serviço cair |
 | Cliente compartilhado, negócio por funil | Pedido explícito: reaproveitar cadastro sem misturar funis |
@@ -583,7 +584,7 @@ nas telas de entrada, sobre o painel escuro; `logo-icone.svg` e
 |---|---|
 | `Ctrl + K` | foca a busca |
 | `Ctrl + S` | grava na hora |
-| `Esc` | fecha o modal aberto (respeita a pilha de modais) |
+| `Esc` | fecha menus e listas suspensas; **não** fecha modais |
 | `Ctrl + Enter` | envia o comentário em digitação |
 | Botão direito no cartão | menu de ações e agendamentos |
 | Arrastar cartão na vertical | muda a prioridade dentro da coluna |

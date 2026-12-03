@@ -51,6 +51,13 @@ dia (`2026-10-14`) aparece como 14/10, não 13/10. As suítes em jsdom continuam
 abrindo a ficha sem dizer a via, o que cai na via do fornecedor — por isso elas
 não mudaram.
 
+As **janelas que não fecham com clique fora nem Esc** foram verificadas em
+navegador de verdade, uma por uma (cliente, negócio, pedido, agendar, ficha,
+relatório, agenda, período da agenda, tabela de preços, segmentos, meus dados,
+confirmação e pergunta): clique fora em três cantos, selecionar texto e soltar
+o mouse fora, Esc — a janela continua aberta e o texto digitado continua lá; o X
+(ou Cancelar) fecha. Os menus ainda fecham com clique fora e Esc.
+
 O **"Vendas" da barra de cima** (`vendas-periodo.js`) foi verificado em
 navegador de verdade (Chromium) com pedidos em meses diferentes, ativos e do
 histórico: período padrão = mês corrente; soma do atual + antigos do mês;

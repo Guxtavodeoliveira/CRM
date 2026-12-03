@@ -31,10 +31,6 @@ function ligarRelatorios(){
       if(b.dataset.rel === "produtos") abrirRelProdutos();
     };
   });
-
-  document.getElementById("relOverlay").addEventListener("click", e => {
-    if(e.target.id === "relOverlay") fecharRelatorio();
-  });
 }
 
 function fecharRelatorio(){

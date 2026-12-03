@@ -15,9 +15,6 @@ document.getElementById("switchFileBtn").onclick = mostrarConexao;
 document.querySelectorAll("[data-agenda]").forEach(b => {
   b.onclick = () => abrirAgenda(b.dataset.agenda);
 });
-document.getElementById("agendaOverlay").addEventListener("click", e => {
-  if(e.target.id === "agendaOverlay") fecharAgenda();
-});
 
 document.getElementById("exportBtn").onclick = exportarBackup;
 document.getElementById("agNegocios").onclick = () => exportarAgendorNegocios({ apenasFiltrados: cardsFiltrados() });
@@ -38,21 +35,14 @@ window.addEventListener("blur", fecharMenu);
 
 /* atalhos */
 document.addEventListener("keydown", e => {
+  /* Esc fecha só menus e listas suspensas. Janelas (modais) NÃO fecham
+     com Esc nem com clique fora: só pelo X ou pelos botões Fechar/Cancelar.
+     Pedido do dono: um clique fora (ou o Esc que o Chrome usa para fechar
+     o autopreenchimento de um campo) fazia perder tudo que foi digitado. */
   if(e.key === "Escape"){
     fecharMenu();
     fecharSeletorSegmentos();
     fecharMenuOrdem();
-    if(document.getElementById("promptOverlay").classList.contains("show")) return;
-    if(document.getElementById("confirmOverlay").classList.contains("show")) return;
-    if(document.getElementById("schedOverlay").classList.contains("show")) return fecharAgendar();
-    if(document.getElementById("pedidoOverlay").classList.contains("show")) return fecharPedidoModal();
-    if(document.getElementById("fichaOverlay").classList.contains("show")) return fecharFicha();
-    if(document.getElementById("prodOverlay").classList.contains("show")) return fecharCadastroProdutos();
-    if(document.getElementById("segOverlay").classList.contains("show")) return fecharCadastroSegmentos();
-    if(document.getElementById("relOverlay").classList.contains("show")) return fecharRelatorio();
-    if(document.getElementById("agendaOverlay").classList.contains("show")) return fecharAgenda();
-    if(document.getElementById("empresaOverlay").classList.contains("show")) return fecharEmpresa();
-    if(document.getElementById("dealOverlay").classList.contains("show")) return fecharNegocio();
   }
   // Ctrl/Cmd + K foca a busca
   if((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k"){
@@ -66,9 +56,6 @@ document.addEventListener("keydown", e => {
   }
 });
 
-document.getElementById("dealOverlay").addEventListener("click", e => {
-  if(e.target.id === "dealOverlay") fecharNegocio();
-});
 
 /* avisa se a aba fechar antes de gravar */
 window.addEventListener("beforeunload", () => { if(saveTimer) writeToFile(); });

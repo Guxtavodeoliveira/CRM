@@ -513,5 +513,4 @@ function ligarProdutos(){
     prodBusca = chaveTexto(e.target.value);
     renderCadastroProdutos();
   };
-  ov.addEventListener("click", e => { if(e.target.id === "prodOverlay") fecharCadastroProdutos(); });
 }

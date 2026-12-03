@@ -214,9 +214,6 @@ function ligarEmpresa(){
   document.getElementById("empCancel").onclick = fecharEmpresa;
   document.getElementById("empSave").onclick = salvarEmpresa;
   document.getElementById("empDelete").onclick = excluirEmpresaAtual;
-  document.getElementById("empresaOverlay").addEventListener("click", e => {
-    if(e.target.id === "empresaOverlay") fecharEmpresa();
-  });
 
   document.getElementById("f_estado").onchange = atualizarCidade;
   document.getElementById("f_addPessoa").onclick = addPessoa;
