@@ -51,6 +51,19 @@ dia (`2026-10-14`) aparece como 14/10, não 13/10. As suítes em jsdom continuam
 abrindo a ficha sem dizer a via, o que cai na via do fornecedor — por isso elas
 não mudaram.
 
+O **PDF baixado, o Frete e o "Efetivar pedido"** foram verificados em
+navegador de verdade, com o PDF lido de volta (`pdftotext`, `pdfinfo`,
+`pdfimages`): nome do arquivo `<razão social> <AAAAMMDD>` nas duas vias (e o
+nome fantasia quando falta a razão social); via do fornecedor com logo,
+representante, linha do produto, banco, frete e comentários com autor; via do
+cliente sem nada disso — nem nos metadados, nem imagem; pedido de 45 itens em 3
+páginas com o cabeçalho da tabela e o número da página repetindo; frete gravado
+no pedido, editado e mantido depois de recarregar; o botão abre
+`web.whatsapp.com/send` no 554799026317 com a mensagem exatamente no formato
+combinado e baixa a via do fornecedor; aviso antes de mandar pedido sem
+pagamento/frete/e-mail. A gravação do frete com e sem a coluna no banco
+(`gravarPedidos()`) foi testada com um Supabase falso.
+
 As **janelas que não fecham com clique fora nem Esc** foram verificadas em
 navegador de verdade, uma por uma (cliente, negócio, pedido, agendar, ficha,
 relatório, agenda, período da agenda, tabela de preços, segmentos, meus dados,

@@ -159,6 +159,7 @@ function normalizar(raw){
         preco: Number(it.preco) || 0
       })) : [],
       formaPagamento: p.formaPagamento || "",
+      frete: p.frete || "",
       comissaoPct: Number(p.comissaoPct) || 0,
       atual: !!p.atual,
       comentarios: Array.isArray(p.comentarios) ? p.comentarios.map(k => ({

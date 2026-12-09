@@ -611,7 +611,7 @@
     </div>
 
     <div class="modal-body">
-      <div class="grid-3" style="padding-top:16px">
+      <div class="grid" style="padding-top:16px">
         <div class="field">
           <label for="ped_data">Data do pedido</label>
           <input class="inp" id="ped_data" type="date">
@@ -620,9 +620,20 @@
           <label for="ped_comis">Comissão (%)</label>
           <input class="inp" id="ped_comis" placeholder="Ex.: 5" inputmode="decimal" autocomplete="off">
         </div>
+      </div>
+      <div class="grid" style="margin-top:12px">
         <div class="field">
           <label for="ped_pgto">Forma de pagamento</label>
           <input class="inp" id="ped_pgto" placeholder="Ex.: boleto 30/45/60, Pix à vista..." autocomplete="off">
+        </div>
+        <div class="field">
+          <label for="ped_frete">Frete</label>
+          <input class="inp" id="ped_frete" list="ped_frete_opcoes" placeholder="Ex.: CIF, FOB, retira na fábrica, transportadora..." autocomplete="off">
+          <datalist id="ped_frete_opcoes">
+            <option value="CIF (por conta do fornecedor)">
+            <option value="FOB (por conta do cliente)">
+            <option value="Retira na fábrica">
+          </datalist>
         </div>
       </div>
 
@@ -798,6 +809,7 @@
 <script src="assets/js/empresa.js"></script>
 <script src="assets/js/negocio.js"></script>
 <script src="assets/js/pedidos.js"></script>
+<script src="assets/js/pdf-pedido.js"></script>
 <script src="assets/js/relatorios.js"></script>
 <script src="assets/js/vendas-periodo.js"></script>
 <script src="assets/js/segmentos.js"></script>

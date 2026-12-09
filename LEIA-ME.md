@@ -189,9 +189,17 @@ Registra o que o cliente efetivamente fechou.
     produto, dados bancários nem autor dos comentários. Só dados do cliente,
     produto, quantidade, preço, totais, pagamento e comentários (dá para
     desmarcar). Dentro da ficha dá para trocar de via no seletor do topo.
-  - Nas duas, o arquivo já sai com o nome **`<cliente> pedido <nº>`** (ex.:
-    `SAINT LEEZ COMPANY LTDA pedido 3.pdf`) e sem o endereço do site e a data
-    que o navegador punha no topo e no rodapé.
+  - Na ficha, **Baixar PDF** monta o arquivo no próprio CRM e baixa direto com
+    o nome **`<razão social> <AAAAMMDD de hoje>`** (ex.:
+    `SAINT LEEZ COMPANY LTDA 20261209.pdf`; sem razão social, usa o nome
+    fantasia). **Imprimir** abre a impressão do navegador, para papel.
+  - **Efetivar pedido** (botão verde): baixa a **via do fornecedor** e abre o
+    WhatsApp Web na conversa do fornecedor (+55 47 9902-6317) com a mensagem
+    pronta — pedido, pagamento, frete, e-mail para NF/boletos (com cópia para
+    o seu) e observações (os comentários do pedido). É só arrastar o PDF e
+    apertar Enter. Número e e-mail de cópia ficam em `assets/js/config.js`.
+- **Frete** em cada pedido, ao lado da forma de pagamento (sugestões: CIF, FOB,
+  retira na fábrica). Aparece no pedido, no PDF e na mensagem do WhatsApp.
 - **Comentários em cada pedido**, igual às atividades: prazo de entrega, combinação de
   frete, atraso da transportadora, o que for.
 - Você pode **editar** um pedido depois (mantém o número e os comentários) ou excluí-lo.

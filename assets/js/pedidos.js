@@ -158,6 +158,10 @@ function pedidoCard(p, ehAtual){
         <span class="k">Forma de pagamento</span>
         <span class="v">${p.formaPagamento ? esc(p.formaPagamento) : '<span class="muted">não informada</span>'}</span>
       </div>
+      <div class="ped-pgto">
+        <span class="k">Frete</span>
+        <span class="v">${p.frete ? esc(p.frete) : '<span class="muted">não informado</span>'}</span>
+      </div>
 
       <div class="ped-foot">
         <span class="g">Lançado por <span class="avatar">${esc(iniciais(p.criadoPor || dados.usuario))}</span></span>
@@ -325,6 +329,7 @@ function abrirPedidoModal(card, pedidoId){
   document.getElementById("ped_data").value = p ? (p.data || "").slice(0,10)
     : new Date().toISOString().slice(0,10);
   document.getElementById("ped_pgto").value = p ? (p.formaPagamento || "") : "";
+  document.getElementById("ped_frete").value = p ? (p.frete || "") : "";
   document.getElementById("ped_comis").value = p && p.comissaoPct ? String(p.comissaoPct).replace(".", ",") : "";
 
   pedidoItensTmp = p && (p.itens || []).length
@@ -611,6 +616,7 @@ async function salvarPedido(){
 
   const data = document.getElementById("ped_data").value;
   const pgto = document.getElementById("ped_pgto").value.trim();
+  const frete = document.getElementById("ped_frete").value.trim();
   const pct = parsePct(document.getElementById("ped_comis").value);
 
   card.pedidos = card.pedidos || [];
@@ -621,6 +627,7 @@ async function salvarPedido(){
       p.itens = itens;
       p.data = data;
       p.formaPagamento = pgto;
+      p.frete = frete;
       p.comissaoPct = pct;
       p.atualizadoEm = new Date().toISOString();
     }
@@ -631,7 +638,7 @@ async function salvarPedido(){
     const numero = card.pedidos.reduce((m,p) => Math.max(m, p.numero || 0), 0) + 1;
     card.pedidos.push({
       id: uid(), numero, data,
-      itens, formaPagamento: pgto, comissaoPct: pct,
+      itens, formaPagamento: pgto, frete, comissaoPct: pct,
       atual: true, comentarios: [],
       criadoEm: new Date().toISOString(),
       criadoPor: dados.usuario,
@@ -684,9 +691,15 @@ function ligarPedidoModal(){
      bancários e sem o autor dos comentários. Só os dados do
      cliente, o produto com qtd e preço, os totais e o pagamento.
 
-   Nas duas vias o arquivo já sai com o nome
-   "<nome do cliente> pedido <nº>" e sem o cabeçalho/rodapé que o
-   navegador põe sozinho (endereço do site, data, título).
+   Nas duas vias o arquivo sai com o nome
+   "<razão social> <AAAAMMDD de hoje>" (ex.: "SAINT LEEZ 20261209").
+   "Baixar PDF" gera o arquivo aqui mesmo (pdf-pedido.js) e baixa
+   direto com esse nome — não depende da janela de salvar do
+   Windows, que com "Microsoft Print to PDF" vinha sem nome.
+   "Imprimir" continua usando a impressão do navegador, sem o
+   cabeçalho/rodapé que ele põe sozinho (endereço do site, data).
+   "Efetivar pedido" manda a via do fornecedor para o WhatsApp
+   do dono (pdf-pedido.js).
    ========================================================= */
 let fichaComissao = false;      // por padrão a comissão NÃO vai na ficha
 let fichaVia = "fornecedor";    // "fornecedor" ou "cliente"
@@ -703,15 +716,22 @@ function fecharFicha(){
   document.getElementById("fichaOverlay").classList.remove("show");
 }
 
-/** Nome do arquivo do PDF: "<nome do cliente> pedido <nº>".
+/** Data de hoje no formato do nome do arquivo: 20261209. */
+function dataHojeArquivo(){
+  const d = new Date();
+  return d.getFullYear() + String(d.getMonth() + 1).padStart(2, "0") + String(d.getDate()).padStart(2, "0");
+}
+
+/** Nome do arquivo do PDF: "<razão social> <AAAAMMDD de hoje>".
+    Sem razão social cadastrada, usa o nome fantasia.
     Tira só o que o Windows não aceita em nome de arquivo. */
-function nomeArquivoPedido(card, p){
-  const nome = String((card && card.nome) || "")
+function nomeArquivoPedido(card){
+  const nome = String((card && (card.razaoSocial || card.nome)) || "")
     .replace(/[\\/:*?"<>|\u0000-\u001f]+/g, " ")
     .replace(/\s+/g, " ")
     .trim()
     .replace(/[. ]+$/, "") || "Cliente";
-  return `${nome} pedido ${p.numero}`;
+  return `${nome} ${dataHojeArquivo()}`;
 }
 
 function linhaFicha(rot, val){
@@ -809,8 +829,11 @@ function fichaItensETotais(p, comLinha){
 function fichaSecaoPagamento(p){
   return `
         <div class="fi-secao">
-          <h4>Forma de pagamento</h4>
-          <p class="fi-endereco">${p.formaPagamento ? esc(p.formaPagamento) : "Não informada."}</p>
+          <h4>Pagamento e frete</h4>
+          <div class="fi-grade">
+            <div class="fi-linha"><span>Forma de pagamento</span><b>${p.formaPagamento ? esc(p.formaPagamento) : "Não informada"}</b></div>
+            <div class="fi-linha"><span>Frete</span><b>${p.frete ? esc(p.frete) : "Não informado"}</b></div>
+          </div>
         </div>`;
 }
 
@@ -914,7 +937,7 @@ function folhaCliente(card, p){
 function renderFicha(card, p){
   const ehCliente = fichaVia === "cliente";
   const total = totalPedido(p);
-  const arquivo = nomeArquivoPedido(card, p);
+  const arquivo = nomeArquivoPedido(card);
 
   document.getElementById("fichaContent").innerHTML = `
     <div class="modal-head">
@@ -940,6 +963,8 @@ function renderFicha(card, p){
         </div>
       </div>
 
+      <div id="fichaEnvio" class="nao-imprime"></div>
+
       <div class="folha" id="fichaFolha">
         <table class="folha-pagina">
           <thead class="folha-margem"><tr><td><div></div></td></tr></thead>
@@ -960,7 +985,12 @@ function renderFicha(card, p){
              <input type="checkbox" id="fichaComis" ${fichaComissao ? "checked" : ""}> Incluir minha comissão
            </label>`}
       <button class="btn" id="fichaFechar2">Fechar</button>
-      <button class="btn btn-primary" id="fichaPrint">${icon("doc",14,2)} Imprimir / Salvar PDF</button>
+      <button class="btn" id="fichaPrint" title="Abre a impressão do navegador (papel)">Imprimir</button>
+      <button class="btn btn-primary" id="fichaBaixar" title="Baixa o PDF já com o nome ${esc(arquivo)}.pdf">${icon("doc",14,2)} Baixar PDF</button>
+      <button class="btn btn-zap" id="fichaEfetivar" title="Baixa a via do fornecedor e abre o WhatsApp do fornecedor com a mensagem pronta">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.2a9.7 9.7 0 0 0-8.4 14.6L2.3 21.7l5-1.3A9.7 9.7 0 1 0 12 2.2zm0 17.7c-1.5 0-3-.4-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8 8 0 1 1 12 19.9zm4.4-6c-.2-.1-1.4-.7-1.7-.8-.2-.1-.4-.1-.5.1l-.8 1c-.1.2-.3.2-.5.1a6.6 6.6 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.5-.4h-.5a.9.9 0 0 0-.7.3 2.8 2.8 0 0 0-.9 2.1 4.9 4.9 0 0 0 1 2.6 11.2 11.2 0 0 0 4.3 3.8c1.6.7 2.2.7 3 .6a2.6 2.6 0 0 0 1.7-1.2 2.1 2.1 0 0 0 .1-1.2c0-.1-.2-.2-.6-.4z"/></svg>
+        Efetivar pedido
+      </button>
     </div>
   `;
 
@@ -968,6 +998,9 @@ function renderFicha(card, p){
   document.getElementById("fichaFechar2").onclick = fecharFicha;
   document.getElementById("fichaPrint").onclick = () =>
     imprimirFolha("fichaOverlay", { titulo: arquivo, semCabecalho: true });
+  document.getElementById("fichaBaixar").onclick = () => baixarPdfFicha(card, p);
+  document.getElementById("fichaEfetivar").onclick = () => efetivarPedido(card, p);
+  mostrarPainelEnvio(card, p);
 
   document.querySelectorAll("[data-fivia]").forEach(b => {
     b.onclick = () => {

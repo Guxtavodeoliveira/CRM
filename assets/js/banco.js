@@ -189,6 +189,8 @@ async function carregarDoBanco(){
   (pessoas.data||[]).forEach(p => (pessoasPorCli[p.cliente_id] ||= []).push(p));
   (atividades.data||[]).forEach(a => (ativPorNeg[a.negocio_id] ||= []).push(a));
   (pedidos.data||[]).forEach(p => (pedPorNeg[p.negocio_id] ||= []).push(p));
+  // se já existe pedido, dá para saber se o SQL do frete foi rodado
+  if((pedidos.data||[]).length) bancoTemFrete = "frete" in pedidos.data[0];
   (itens.data||[]).forEach(i => (itensPorPed[i.pedido_id] ||= []).push(i));
   (comentarios.data||[]).forEach(c => {
     if(c.atividade_id) (comPorAtiv[c.atividade_id] ||= []).push(c);
@@ -280,7 +282,7 @@ async function carregarDoBanco(){
           })),
         pedidos: (pedPorNeg[n.id]||[]).map(p => ({
           id:p.id, numero:p.numero, data:p.data || "",
-          formaPagamento:p.forma_pagamento||"", comissaoPct:Number(p.comissao_pct)||0,
+          formaPagamento:p.forma_pagamento||"", frete:p.frete||"", comissaoPct:Number(p.comissao_pct)||0,
           atual:!!p.atual,
           itens: (itensPorPed[p.id]||[]).map(i => ({
             id:i.id, produto:i.produto||"",
@@ -417,6 +419,36 @@ function achatar(cards, extrair){
   return out;
 }
 
+/* ---------------------------------------------------------
+   Coluna "frete" dos pedidos (banco/atualizar-frete.sql)
+   Se o SQL ainda não foi rodado no Supabase, o banco recusa o
+   pedido inteiro por causa da coluna que não existe. Para não
+   travar nada: grava sem o frete e avisa uma vez o que falta.
+   --------------------------------------------------------- */
+let bancoTemFrete = null;       // null = ainda não sabe; true/false
+let avisouSemFrete = false;
+
+function erroColunaFrete(error){
+  const t = ((error && (error.message || "")) + " " + (error && (error.details || ""))).toLowerCase();
+  return t.includes("frete") && (t.includes("column") || t.includes("coluna") || (error && (error.code === "PGRST204" || error.code === "42703")));
+}
+
+async function gravarPedidos(linhas){
+  const semFrete = () => linhas.map(({ frete, ...resto }) => resto);
+  if(bancoTemFrete !== false){
+    const { error } = await sb.from("pedidos").upsert(linhas);
+    if(!error){ bancoTemFrete = true; return; }
+    if(!erroColunaFrete(error)) throw error;
+    bancoTemFrete = false;
+  }
+  const { error } = await sb.from("pedidos").upsert(semFrete());
+  if(error) throw error;
+  if(!avisouSemFrete && linhas.some(l => l.frete)){
+    avisouSemFrete = true;
+    toast("O frete não foi salvo no banco: falta rodar o SQL banco/atualizar-frete.sql no Supabase (o resto do pedido foi salvo).", "err");
+  }
+}
+
 async function sincronizar(){
   if(!sb || !funilAtual || !dados) return;
   if(sincronizando){ novaSincPendente = true; return; }
@@ -480,6 +512,7 @@ async function sincronizar(){
       id:p.id, owner_id:own, negocio_id:p._neg,
       numero:p.numero || 1, data: dataOuNulo(p.data),
       forma_pagamento:p.formaPagamento||"", comissao_pct:Number(p.comissaoPct)||0,
+      frete:p.frete||"",
       atual: !!p.atual,
       criado_em: horaOuNulo(p.criadoEm) || new Date().toISOString(),
       atualizado_em: new Date().toISOString()
@@ -523,8 +556,7 @@ async function sincronizar(){
     for(const op of ops){ const { error } = await op; if(error) throw error; }
 
     if(dPd.gravar.length){
-      const { error } = await sb.from("pedidos").upsert(dPd.gravar);
-      if(error) throw error;
+      await gravarPedidos(dPd.gravar);
     }
     if(dIt.apagar.length){
       const { error } = await sb.from("pedido_itens").delete().in("id", dIt.apagar);

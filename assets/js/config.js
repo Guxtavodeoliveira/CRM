@@ -28,3 +28,13 @@ function urlDoApp(pagina){
   const base = location.origin + location.pathname.replace(/[^/]*$/, "");
   return base + (pagina || "");
 }
+
+/* ---------------------------------------------------------
+   Pedido efetivado (botão "Efetivar pedido" da ficha)
+   --------------------------------------------------------- */
+/* WhatsApp que recebe o PDF do pedido efetivado: só números,
+   com 55 + DDD. Hoje: +55 47 9902-6317. */
+const WHATSAPP_PEDIDOS = "554799026317";
+
+/* Vai na mensagem como cópia do e-mail para NF e boletos. */
+const EMAIL_COPIA_NF = "gustavodeoliveiraconsultoria@gmail.com";

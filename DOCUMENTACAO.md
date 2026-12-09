@@ -118,6 +118,8 @@ assets/js/pedidos.js       aba Pedidos, modal do pedido, ficha em PDF (vias forn
 assets/js/agenda.js        painel Hoje / Amanhã / Período
 assets/js/relatorios.js    relatórios: vendas e comissões, clientes e produtos
 assets/js/vendas-periodo.js  "Vendas" na barra de cima: soma todos os pedidos do período
+assets/js/pdf-pedido.js    PDF da ficha gerado no navegador (pdf-lib) e "Efetivar pedido" (WhatsApp)
+assets/js/vendor/pdf-lib.min.js  pdf-lib 1.17.1 (MIT), carregada só no 1º clique em PDF
 assets/js/segmentos.js     segmentos do negócio: cadastro por funil, chips no
                            cartão e filtro do quadro (segmento, estado, cidade)
 assets/js/produtos.js      tabela de preços do funil: linhas, sublinhas, produtos
@@ -391,6 +393,9 @@ Isto existe para ninguém desfazer sem saber o motivo.
 | Botão principal **grafite**, não dourado | Dourado com texto branco dá 2,25:1 de contraste — ilegível |
 | Total do funil = pedido atual | Ao remover o campo "valor do negócio", os totais ficariam zerados |
 | "Vendas" do topo = todos os pedidos (atual + histórico) com data no período | O total do funil só olha o pedido atual e não bate com o vendido. Período padrão: mês corrente, sem gravar a escolha (sempre abre no mês). Segue `cardsFiltrados()`, igual ao total do lado. Data comparada como texto `AAAA-MM-DD` (sem fuso) |
+| PDF da ficha gerado no navegador (pdf-lib) e baixado com `<a download>` | A impressão não deixa escolher o nome do arquivo (com "Microsoft Print to PDF" a janela vem vazia). Nome: `<razão social ou nome> <AAAAMMDD de hoje>`. PDF de texto (fontes padrão Helvetica, WinAnsi: acentos ok; o que a fonte não tem vira a letra sem acento ou some). Metadados sem autor/programa, para a via do cliente não entregar a consultoria |
+| "Efetivar pedido" = baixar o PDF + abrir `web.whatsapp.com/send?phone=…&text=…` (celular: `wa.me` / compartilhar do sistema) | O WhatsApp não aceita anexo vindo de link; o PDF é arrastado à mão. A aba é aberta já no clique (`about:blank`) e só depois recebe o endereço, senão o bloqueador de pop-up barra. Número e e-mail de cópia em `config.js` |
+| Coluna `pedidos.frete` com gravação tolerante | Se o SQL `banco/atualizar-frete.sql` não foi rodado, `gravarPedidos()` grava sem o frete e avisa uma vez, em vez de recusar o pedido inteiro |
 | Modais só fecham pelo X ou por Fechar/Cancelar — nunca por clique fora nem Esc | Pedido do dono: clique fora (inclusive selecionar texto e soltar o mouse fora da janela) e o Esc que o Chrome usa para fechar o autopreenchimento faziam perder o que foi digitado. Menus e popovers continuam fechando com clique fora e Esc |
 | `lerTudo()` lê cada tabela em páginas de 1000 | O Supabase corta em 1000 linhas por consulta; sem isso, pedidos/itens/atividades além disso sumiam da tela e das somas. Ordem termina por `id` para as páginas não pularem linha — menos `pessoas` e `opcoes`, que nunca tiveram ordem |
 | Exportar/Importar JSON mantido | Backup portátil e saída de emergência se o serviço cair |

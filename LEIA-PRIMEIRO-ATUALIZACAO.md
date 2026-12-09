@@ -15,13 +15,69 @@ tem uma versão mais nova". Para atualizar a pasta, peça no chat ou rode
 
 ---
 
-## Esta versão NÃO mexe no banco
+## Esta versão TEM um SQL novo (1 linha) — para o Frete
 
-Não precisa rodar nada no Supabase.
+1. Abra o Supabase → **SQL Editor** → **New query**.
+2. Cole tudo o que está em **`banco/atualizar-frete.sql`** e clique em **Run**.
+3. Volte ao CRM e aperte **Ctrl+Shift+R**.
+
+Pode rodar de novo sem medo: não apaga nada. Enquanto não rodar, o CRM
+funciona normal, mas o frete não fica gravado (ele avisa uma vez).
 
 ---
 
-## O que mudou nesta versão — janelas só fecham no X
+## O que mudou nesta versão — PDF com nome certo, Frete e "Efetivar pedido"
+
+**PDF baixa direto com o nome certo.** Na ficha do pedido, o botão principal
+agora é **Baixar PDF**: o arquivo é montado no próprio CRM e baixa direto, já
+com o nome **`<razão social> <ano><mês><dia de hoje>`** — por exemplo
+`SAINT LEEZ COMPANY LTDA 20261209.pdf`. Vale para a via do cliente e a do
+fornecedor. Sem razão social cadastrada, usa o nome fantasia. Antes, com a
+impressora *Microsoft Print to PDF*, a janela de salvar do Windows vinha sem
+nome nenhum. O **Imprimir** continua lá, para papel.
+
+O PDF tem as mesmas informações da ficha da tela, é de texto de verdade (dá
+para copiar e buscar) e a via do cliente continua sem logo, representante,
+funil, comissão, linha do produto, dados bancários e autor dos comentários —
+nem escondido nas propriedades do arquivo.
+
+**Frete no pedido.** Novo campo **Frete** ao lado da forma de pagamento, no
+novo pedido e na edição (com sugestões: CIF, FOB, retira na fábrica — ou
+escreva o que quiser). Aparece no pedido e no PDF, em *Pagamento e frete*.
+
+**Efetivar pedido.** Botão verde na ficha, ao lado do Baixar PDF. Quando o
+cliente aprova o orçamento:
+
+1. clique em **Efetivar pedido** (pode estar em qualquer uma das vias — ele
+   sempre manda a **via do fornecedor**);
+2. o PDF baixa e o **WhatsApp Web** abre numa nova aba, na conversa do
+   **+55 47 9902-6317**, com a mensagem já escrita:
+
+   ```
+   *🤑NOVO PEDIDO EFETIVADO🤑*
+   *Pedido:* SAINT LEEZ COMPANY LTDA 20261209
+   *Pagamento:* (forma de pagamento do pedido)
+   *Frete:* (frete do pedido)
+   *E-mail para envio da NF e/ou boletos:* (e-mail do cliente) (com cópia para gustavodeoliveiraconsultoria@gmail.com)
+   *Observações:* (comentários do pedido, um por linha)
+   ```
+3. arraste o PDF baixado para a conversa e aperte **Enter**.
+
+O WhatsApp não deixa um site anexar arquivo sozinho, por isso o PDF é
+arrastado à mão. Se faltar forma de pagamento, frete ou e-mail do cliente, o
+CRM avisa antes e pergunta se manda assim mesmo. Depois do clique aparece um
+quadro verde na ficha com **Abrir WhatsApp** (caso o navegador bloqueie a
+aba), **Baixar o PDF de novo**, **Copiar mensagem** e — onde o sistema
+permite — **PDF + texto juntos**, que usa o compartilhar do Windows/celular
+para mandar o arquivo e a mensagem na mesma mensagem (aí você escolhe o
+contato). No celular o botão já vai direto para esse compartilhar.
+
+O número do WhatsApp e o e-mail de cópia ficam em `assets/js/config.js`
+(`WHATSAPP_PEDIDOS` e `EMAIL_COPIA_NF`) — vale para todos os funis.
+
+---
+
+## Versão anterior — janelas só fecham no X
 
 **Nenhuma janela fecha mais sozinha.** Cadastro e edição de cliente, negócio,
 novo pedido, agendar atividade, ficha do pedido, relatórios, agenda, tabela de

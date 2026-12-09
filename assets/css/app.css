@@ -435,6 +435,12 @@ button{font-family:inherit;cursor:pointer;}
   border-radius:0 0 var(--r-lg) var(--r-lg);
 }
 .modal-foot .left{margin-right:auto;}
+/* ficha do pedido: com 4 botões, no celular o rodapé quebra em linhas */
+@media (max-width:640px){
+  #fichaOverlay .modal-foot{flex-wrap:wrap;justify-content:stretch;padding:12px 14px;gap:8px;}
+  #fichaOverlay .modal-foot .left{flex-basis:100%;margin-right:0;}
+  #fichaOverlay .modal-foot .btn{flex:1 1 auto;justify-content:center;}
+}
 
 /* ---- seções do formulário ---- */
 .sec{padding:20px 0;border-bottom:1px solid var(--line-2);}
@@ -893,6 +899,7 @@ select.inp{appearance:none;}
 }
 .ped-pgto .k{font-size:11.5px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;}
 .ped-pgto .v{font-size:13.5px;color:var(--ink-2);font-weight:600;}
+.ped-pgto + .ped-pgto{margin-top:6px;}
 .ped-foot{
   display:flex;align-items:center;gap:14px;flex-wrap:wrap;
   margin-top:12px;padding-top:11px;border-top:1px solid var(--line-2);
@@ -1322,6 +1329,26 @@ select.inp{appearance:none;}
 }
 .fi-assinaturas span{
   display:block;border-top:1px solid var(--ink-2);margin-bottom:6px;height:1px;
+}
+
+/* ---- botão "Efetivar pedido" e o painel de envio (só na tela) ---- */
+.btn-zap{background:#1DA851;border-color:#1DA851;color:#fff;}
+.btn-zap:hover{background:#178F44;border-color:#178F44;color:#fff;}
+.btn:disabled{opacity:.65;cursor:progress;}
+.fi-envio{
+  margin:12px 0 4px;padding:12px 14px;border-radius:var(--r-md);
+  background:#EAF7EF;border:1px solid #BFE6CD;color:#1F4D33;font-size:12.5px;line-height:1.55;
+}
+.fi-envio-tit{font-weight:800;font-size:13px;margin-bottom:6px;color:#14532D;}
+.fi-envio ol{margin:0 0 10px;padding-left:20px;}
+.fi-envio p{margin:0 0 10px;}
+.fi-envio-acoes{display:flex;gap:6px;flex-wrap:wrap;}
+.fi-envio-acoes .btn{background:#fff;}
+.fi-envio-msg{margin-top:9px;}
+.fi-envio-msg summary{cursor:pointer;font-weight:700;color:#14532D;}
+.fi-envio-msg pre{
+  margin:6px 0 0;padding:9px 11px;background:#fff;border:1px solid #D5EEDD;border-radius:var(--r);
+  font:12px/1.5 ui-monospace,Menlo,Consolas,monospace;white-space:pre-wrap;word-break:break-word;color:var(--ink-2);
 }
 
 /* ---- escolha da via (só na tela) ---- */

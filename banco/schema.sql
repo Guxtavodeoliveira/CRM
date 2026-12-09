@@ -247,6 +247,7 @@ create table if not exists pedidos (
   numero          int not null,
   data            date,
   forma_pagamento text default '',
+  frete           text default '',
   comissao_pct    numeric(6,3) not null default 0,
   atual           boolean not null default false,
   criado_em       timestamptz not null default now(),
