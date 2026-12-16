@@ -110,6 +110,43 @@ async function lerProdutos(funilId){
 }
 
 /* =========================================================
+   PREÇOS DO CLIENTE — tabela nova (banco/atualizar-precos-cliente.sql).
+   Enquanto ela não existir, o resto do sistema funciona normal; a
+   janela "Preços do cliente" avisa e não deixa digitar preço que
+   se perderia ao recarregar a página.
+   ========================================================= */
+let temPrecosCliente = true;
+let avisouPrecosCliente = false;
+
+function faltaTabelaPrecosCliente(e){
+  const msg = ((e && e.message) || "") + " " + ((e && e.details) || "") + " " + ((e && e.hint) || "");
+  return /precos_cliente/i.test(msg)
+      || (e && (e.code === "42P01" || e.code === "PGRST205"));
+}
+
+function avisarPrecosCliente(){
+  if(avisouPrecosCliente) return;
+  avisouPrecosCliente = true;
+  toast("Os preços do cliente ainda não vão para a nuvem: rode o arquivo banco/atualizar-precos-cliente.sql no Supabase.", "err");
+}
+
+/** Lê os preços combinados com os clientes, só deste funil. */
+async function lerPrecosCliente(funilId){
+  let r;
+  try{ r = await lerTudo(() => sb.from("precos_cliente").select("*").eq("funil_id", funilId)); }
+  catch(e){ r = { data: null, error: e }; }
+  if(r.error){
+    // qualquer erro aqui não pode travar o CRM: segue sem os preços
+    // do cliente, e a janela deles fica bloqueada (para não digitar
+    // preço que não seria salvo)
+    temPrecosCliente = false;
+    console.warn("preços do cliente não carregaram:", (r.error && r.error.message) || r.error);
+    return [];
+  }
+  return r.data || [];
+}
+
+/* =========================================================
    CARREGAR
    ========================================================= */
 
@@ -209,6 +246,8 @@ async function carregarDoBanco(){
   });
 
   const prod = await lerProdutos(funilAtual.id);
+  const precosCli = temProdutos ? await lerPrecosCliente(funilAtual.id) : [];
+  if(!temProdutos) temPrecosCliente = false;
 
   const perfil = await carregarPerfil();
   const nomeUsuario = (perfil && perfil.nome) || user.email.split("@")[0];
@@ -299,6 +338,11 @@ async function carregarDoBanco(){
       };
     })
   };
+
+  // preço que aponta para cliente ou produto que não está aqui fica de fora
+  d.precosCliente = limparPrecosCliente(precosCli.map(r => ({
+    id: r.id, clienteId: r.cliente_id, produtoId: r.produto_id, preco: Number(r.preco) || 0
+  })), d);
 
   fotoAnterior = JSON.parse(JSON.stringify(d));
   return d;
@@ -583,6 +627,10 @@ async function sincronizar(){
 
     /* tabela de preços do funil (linhas, sublinhas e produtos) */
     await gravarProdutos(antes, agora, own, fid);
+
+    /* preços do cliente: depois dos produtos e dos clientes novos
+       (o preço aponta para os dois) e antes dos excluídos */
+    await gravarPrecosCliente(antes, agora, own, fid);
     // negócios e clientes excluídos: por último, para não derrubar filhos antes
     if(dNeg.apagar.length){
       const { error } = await sb.from("negocios").delete().in("id", dNeg.apagar);
@@ -704,6 +752,33 @@ async function gravarProdutos(antes, agora, own, fid){
     }
   }catch(e){
     if(faltaTabelaProdutos(e)){ temProdutos = false; avisarProdutos(); return; }
+    throw e;
+  }
+}
+
+async function gravarPrecosCliente(antes, agora, own, fid){
+  const mapear = x => ({
+    id: x.id, owner_id: own, funil_id: fid,
+    cliente_id: x.clienteId, produto_id: x.produtoId,
+    preco: Math.round((Number(x.preco) || 0) * 100) / 100,
+    atualizado_em: new Date().toISOString()
+  });
+  const dPc = diferenca(antes.precosCliente || [], agora.precosCliente || [], mapear);
+  if(!dPc.gravar.length && !dPc.apagar.length) return;
+  if(!temPrecosCliente){ avisarPrecosCliente(); return; }
+
+  try{
+    // apagar antes de gravar: o banco só aceita um preço por cliente+produto
+    if(dPc.apagar.length){
+      const { error } = await sb.from("precos_cliente").delete().in("id", dPc.apagar);
+      if(error) throw error;
+    }
+    if(dPc.gravar.length){
+      const { error } = await sb.from("precos_cliente").upsert(dPc.gravar);
+      if(error) throw error;
+    }
+  }catch(e){
+    if(faltaTabelaPrecosCliente(e)){ temPrecosCliente = false; avisarPrecosCliente(); return; }
     throw e;
   }
 }

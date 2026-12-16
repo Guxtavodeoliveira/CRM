@@ -48,6 +48,7 @@ function abrirEmpresa(cardId, columnId){
 
   empPessoas = card ? JSON.parse(JSON.stringify(card.pessoas || [])) : [];
   renderPessoas();
+  iniciarPrecosCadastro(card);      // cópia dos preços combinados (grava no Salvar)
 
   document.getElementById("empTitle").textContent = card ? "Editar empresa" : "Adicionar nova empresa";
   document.getElementById("empSub").textContent = card
@@ -64,6 +65,18 @@ function abrirEmpresa(cardId, columnId){
 function fecharEmpresa(){
   document.getElementById("empresaOverlay").classList.remove("show");
   empEditandoId = null;
+}
+
+/** X e Cancelar: se mexeu nos preços do cliente, confirma antes de perder. */
+async function cancelarEmpresa(){
+  if(typeof empPrecosMexeu !== "undefined" && empPrecosMexeu){
+    const ok = await confirmar(
+      "Você mexeu nos preços do cliente e ainda não salvou o cadastro. Se sair agora, esses preços não ficam gravados.",
+      { titulo:"Sair sem salvar?", ok:"Sair sem salvar", perigo:true });
+    if(!ok) return;
+    empPrecosMexeu = false;
+  }
+  fecharEmpresa();
 }
 
 /* ---------------- listas auxiliares ---------------- */
@@ -184,6 +197,9 @@ function salvarEmpresa(){
     dados.cards.push(card);
   }
 
+  // preços combinados: gravados na chave deste cliente, já com o cartão na lista
+  gravarPrecosCadastro(card);
+
   salvar();
   fecharEmpresa();
   render();
@@ -210,8 +226,8 @@ async function excluirEmpresaAtual(){
 
 /* ---------------- ligações do modal ---------------- */
 function ligarEmpresa(){
-  document.getElementById("empClose").onclick = fecharEmpresa;
-  document.getElementById("empCancel").onclick = fecharEmpresa;
+  document.getElementById("empClose").onclick = cancelarEmpresa;
+  document.getElementById("empCancel").onclick = cancelarEmpresa;
   document.getElementById("empSave").onclick = salvarEmpresa;
   document.getElementById("empDelete").onclick = excluirEmpresaAtual;
 

@@ -15,14 +15,58 @@ tem uma versão mais nova". Para atualizar a pasta, peça no chat ou rode
 
 ---
 
-## Esta versão NÃO mexe no banco
+## Esta versão precisa de 1 SQL no Supabase (Preços do cliente)
 
-Não precisa rodar nada no Supabase. (Se ainda não rodou o SQL do frete da
-versão anterior, ele continua valendo — veja mais abaixo.)
+Rode **uma vez** o arquivo `banco/atualizar-precos-cliente.sql`:
+
+1. Entre em https://supabase.com e abra o seu projeto.
+2. No menu da esquerda, clique em **SQL Editor** → **New query**.
+3. Copie **tudo** do arquivo `banco/atualizar-precos-cliente.sql`, cole e clique
+   em **Run**.
+4. Tem que aparecer **Success** e, embaixo, o nome `precos_cliente`.
+5. Volte ao CRM e aperte **Ctrl+Shift+R**.
+
+Enquanto o SQL não for rodado, o CRM funciona normal; só a janela *Preços do
+cliente* fica para consulta, com um aviso, para você não digitar preço que se
+perderia. Rodar de novo não estraga nada.
 
 ---
 
-## O que mudou nesta versão — celular, parte 3: pedido, ficha, relatórios e agenda
+## O que mudou nesta versão — Preços do cliente
+
+O produto não tem preço fixo: você tem o mínimo e o máximo, e com cada cliente
+negocia um valor dentro disso. Agora esse valor fica guardado no cliente.
+
+- **No cadastro do cliente** (Editar empresa ou Adicionar negócio) há uma parte
+  nova, **Preços do cliente**, com um botão que abre todos os produtos do funil,
+  separados por linha e sublinha como no cadastro de produtos. Ao lado de cada
+  produto aparecem o seu mínimo, médio e máximo, e um campo para o preço daquele
+  cliente. Deixe em branco o que não tiver preço combinado.
+  - Preço fora da faixa fica marcado em vermelho ("abaixo do mínimo" / "acima do
+    máximo") — só avisa, não impede.
+  - **Enter** pula para o próximo produto; a busca acha por produto, linha ou
+    sublinha.
+  - Os preços são gravados quando você clica em **Salvar** no cadastro. Se
+    tentar sair sem salvar, o CRM pergunta antes.
+- **No pedido**, ao escolher o produto, o preço daquele cliente já vem
+  preenchido — sem frase nem etiqueta. Produto sem preço combinado fica em
+  branco, como antes. Você sempre pode mudar o valor à mão.
+- **Sem mistura de cliente:** o preço é guardado pela identidade do cliente e do
+  produto (não pelo nome) e o pedido só procura no cliente do negócio aberto.
+  Dois clientes com nome parecido (ex.: "SAINT LEEZ" e "Saint Leez") têm preços
+  separados — isso foi testado.
+- **Pedido já lançado nunca muda.** Mudar o preço do cliente depois só vale para
+  os próximos pedidos.
+- Excluiu o produto ou o cliente? Os preços dele somem junto.
+- **Saiu do menu do botão direito o "Duplicar negócio".** A cópia ficava presa
+  ao mesmo cadastro de cliente e aos mesmos pedidos do original. Se você já
+  tinha usado, procure no funil um negócio com "(cópia)" no nome e **não exclua
+  a cópia sem antes falar com o Claude** — excluir a cópia pode levar junto o
+  original.
+
+---
+
+## Versão anterior — celular, parte 3: pedido, ficha, relatórios e agenda
 
 Com esta parte o CRM inteiro fica usável no celular. Também só muda em tela de
 celular (até 820px); no computador fica tudo igual — conferido imagem por

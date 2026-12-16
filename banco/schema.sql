@@ -218,6 +218,21 @@ create table if not exists produtos (
   atualizado_em timestamptz not null default now()
 );
 
+-- PREÇOS DO CLIENTE — o preço combinado com cada cliente, por
+-- produto (dentro da faixa mínimo–máximo). Um por cliente+produto.
+-- O pedido guarda o próprio preço: mudar aqui não mexe em pedido lançado.
+create table if not exists precos_cliente (
+  id            uuid primary key default gen_random_uuid(),
+  owner_id      uuid not null default auth.uid() references auth.users(id) on delete cascade,
+  funil_id      uuid not null references funis(id) on delete cascade,
+  cliente_id    uuid not null references clientes(id) on delete cascade,
+  produto_id    uuid not null references produtos(id) on delete cascade,
+  preco         numeric(14,2) not null default 0 check (preco >= 0),
+  criado_em     timestamptz not null default now(),
+  atualizado_em timestamptz not null default now(),
+  unique (cliente_id, produto_id)
+);
+
 -- ---------------------------------------------------------
 -- ATIVIDADES
 -- ---------------------------------------------------------
@@ -311,6 +326,9 @@ create index if not exists ix_linhas_prod_funil on linhas_produto (funil_id, pos
 create index if not exists ix_linhas_prod_pai   on linhas_produto (pai_id);
 create index if not exists ix_produtos_funil    on produtos (funil_id, posicao);
 create index if not exists ix_produtos_linha    on produtos (linha_id);
+create index if not exists ix_precos_cli_funil   on precos_cliente (funil_id);
+create index if not exists ix_precos_cli_cliente on precos_cliente (cliente_id);
+create index if not exists ix_precos_cli_produto on precos_cliente (produto_id);
 create index if not exists ix_segmentos_funil on segmentos (funil_id, posicao);
 create index if not exists ix_segmentos_owner on segmentos (owner_id);
 create index if not exists ix_negseg_negocio  on negocio_segmentos (negocio_id);
@@ -340,7 +358,7 @@ begin
   foreach t in array array['representadas','funis','etapas','clientes','pessoas',
                            'negocios','atividades','pedidos','pedido_itens',
                            'comentarios','opcoes','segmentos','negocio_segmentos',
-                           'linhas_produto','produtos']
+                           'linhas_produto','produtos','precos_cliente']
   loop
     execute format('alter table %I enable row level security', t);
     execute format('drop policy if exists p_sel on %I', t);

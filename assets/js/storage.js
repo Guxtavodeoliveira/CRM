@@ -34,6 +34,7 @@ function dadosPadrao(){
     segmentos: [],                     // lista de segmentos DESTE funil
     linhasProduto: [],                 // linhas e sublinhas da tabela de preços
     produtos: [],                      // produtos do funil, com mínimo/médio/máximo
+    precosCliente: [],                 // preço combinado com cada cliente, por produto
     cards: []
   };
 }
@@ -213,6 +214,12 @@ function normalizar(raw){
 
   if(!d.usuario) d.usuario = "Eu";
   if(!d.listas.responsaveis.length) d.listas.responsaveis = [d.usuario];
+
+  /* preços do cliente: só fica o que aponta para um cliente e um
+     produto que existem, e no máximo um preço por cliente+produto */
+  d.precosCliente = (typeof limparPrecosCliente === "function")
+    ? limparPrecosCliente(raw && raw.precosCliente, d)
+    : (Array.isArray(raw && raw.precosCliente) ? raw.precosCliente : []);
   return d;
 }
 
@@ -291,6 +298,10 @@ async function writeToFile(){
 /** grava com pequeno atraso, para não escrever a cada tecla */
 function salvar(){
   if(dados) dados.atualizadoEm = new Date().toISOString();
+  // cliente ou produto excluído leva junto os preços combinados dele
+  if(dados && typeof limparPrecosCliente === "function"){
+    dados.precosCliente = limparPrecosCliente(dados.precosCliente);
+  }
   clearTimeout(saveTimer);
   if(modoBanco){
     marcarSalvando();

@@ -335,6 +335,8 @@ function abrirPedidoModal(card, pedidoId){
   pedidoItensTmp = p && (p.itens || []).length
     ? JSON.parse(JSON.stringify(p.itens))
     : [{ id: uid(), produto:"", quantidade:1, preco:0 }];
+  pedidoItensTmp.forEach(it => { if(!it.id) it.id = uid(); });
+  pedidoPrecoAuto = new Set();
 
   renderItensPedido();
   document.getElementById("pedidoOverlay").classList.add("show");
@@ -348,6 +350,39 @@ function fecharPedidoModal(){
   document.getElementById("pedidoOverlay").classList.remove("show");
   pedidoEditandoId = null;
   pedidoItensTmp = [];
+  pedidoPrecoAuto = new Set();
+}
+
+/* ---------------- preço combinado com o cliente ----------------
+   Ao escolher o produto, o preço vem do cliente do negócio aberto
+   (cardAtual(), o mesmo cartão onde o pedido é gravado — nunca de
+   outro cliente). Sem preço combinado, fica em branco.
+   Só mexe no item que você está escolhendo: os itens que já estavam
+   no pedido mantêm o preço que têm. */
+let pedidoPrecoAuto = new Set();   // ids dos itens cujo preço veio sozinho
+
+/** soSeLivre: só preenche se o preço estiver vazio ou tiver vindo sozinho. */
+function aplicarPrecoDoCliente(i, soSeLivre){
+  const it = pedidoItensTmp[i];
+  if(!it) return;
+  if(!it.id) it.id = uid();
+  const veioSozinho = pedidoPrecoAuto.has(it.id);
+  if(soSeLivre && Number(it.preco) && !veioSozinho) return;
+  const preco = (typeof precoCombinado === "function") ? precoCombinado(cardAtual(), it.produto) : 0;
+  if(preco > 0){
+    it.preco = preco;
+    pedidoPrecoAuto.add(it.id);
+  }else if(veioSozinho){
+    // o preço era do produto escolhido antes; este não tem preço combinado
+    it.preco = 0;
+    pedidoPrecoAuto.delete(it.id);
+  }else{
+    return;
+  }
+  const campo = document.querySelector(`[data-it="${i}"][data-k="preco"]`);
+  if(campo) campo.value = it.preco ? moeda(it.preco) : "";
+  atualizarFaixaItem(i);
+  atualizarTotais();
 }
 
 function renderItensPedido(){
@@ -396,12 +431,18 @@ function renderItensPedido(){
       pedidoItensTmp[i][k] = k === "produto" ? inp.value
         : k === "quantidade" ? (Number(inp.value) || 0)
         : parseMoeda(inp.value);
+      if(k === "preco") pedidoPrecoAuto.delete(pedidoItensTmp[i].id);   // digitou: é seu
       if(k === "produto") abrirListaProduto(i, inp.value);
       atualizarFaixaItem(i);
       atualizarTotais();
     };
+    if(k === "produto"){
+      // digitou o nome inteiro de um produto da tabela sem usar a lista
+      inp.onblur = () => aplicarPrecoDoCliente(i, true);
+    }
     if(k === "preco"){
       inp.onblur = () => {
+        if(!pedidoItensTmp[i]) return;          // a janela já fechou
         const v = parseMoeda(inp.value);
         pedidoItensTmp[i].preco = v;
         inp.value = v ? moeda(v) : "";
@@ -525,6 +566,7 @@ function escolherProdutoItem(i, nome){
   if(inp) inp.value = nome;
   fecharListasProduto();
   atualizarFaixaItem(i);
+  aplicarPrecoDoCliente(i, false);
   const p = document.querySelector(`[data-it="${i}"][data-k="preco"]`);
   if(p){ p.focus(); p.select(); }
 }

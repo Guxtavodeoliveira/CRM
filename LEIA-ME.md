@@ -71,7 +71,7 @@ você tem backup automático. Só não deixe o CRM aberto em dois computadores a
 - Abrir negócio, editar empresa;
 - Agendar WhatsApp, visita, ligação, reunião, e-mail, proposta ou nota;
 - Abrir a conversa no WhatsApp;
-- Marcar ganho/perdido, duplicar ou excluir.
+- Marcar ganho/perdido ou excluir.
 
 **Cadastro da empresa** (botão *Adicionar negócio* ou *Editar empresa*)
 Dados básicos (nome, CNPJ, razão social, categoria, origem, responsável, setor, descrição),
@@ -137,13 +137,24 @@ unidade contém (100 metros, 1 litro) entra no nome do produto.
   em *Sem linha*, no topo, para você reorganizar.
 - A busca acha por produto, linha ou sublinha.
 
+**Preços do cliente** (no cadastro do cliente)
+O preço que você combinou com cada cliente, produto por produto, dentro da sua
+faixa de mínimo e máximo. O botão *Preços do cliente* abre todos os produtos do
+funil (por linha e sublinha), com o mínimo, médio e máximo ao lado e um campo
+para o preço daquele cliente; em branco = sem preço combinado. Preço fora da
+faixa fica marcado em vermelho, mas pode. Os preços gravam junto com o
+**Salvar** do cadastro. Cada preço fica preso ao cliente e ao produto (não ao
+nome), então um cliente nunca pega o preço de outro.
+
 **Produto no pedido**
 No item do pedido, o campo do produto filtra enquanto você digita, e a setinha
 do lado abre a lista inteira, separada por linha e sublinha, com a faixa de
-preço de cada um. Abaixo do campo aparece a faixa do produto escolhido. Você só
-digita o preço que fechou; se ele ficar fora da faixa, o CRM avisa ao salvar e
-você confirma — **o aviso nunca bloqueia**, porque cada cliente tem a sua
-negociação.
+preço de cada um. Abaixo do campo aparece a faixa do produto escolhido. Ao
+escolher o produto, o **preço combinado com o cliente** do negócio já vem
+preenchido; sem preço combinado, fica em branco para você digitar. Pedido já
+lançado não muda quando você altera os preços do cliente. Se o preço ficar fora
+da faixa, o CRM avisa ao salvar e você confirma — **o aviso nunca bloqueia**,
+porque cada cliente tem a sua negociação.
 
 **Relatórios** (botão na barra)
 Abre um menu com os relatórios disponíveis.
@@ -258,6 +269,7 @@ assets/js/pedidos.js  aba Pedidos: pedido atual, histórico e itens
 assets/js/relatorios.js  relatórios, impressão em PDF e Excel
 assets/js/segmentos.js   segmentos do negócio, etiquetas no cartão e filtro
 assets/js/produtos.js    tabela de preços do funil (linhas, sublinhas, produtos)
+assets/js/precos-cliente.js  preços combinados com cada cliente (janela no cadastro + pedido)
 assets/js/ordenacao.js   ordenação dos cartões dentro de cada etapa
 img/                  logo, favicon e ícones
 banco/                schema.sql, as migrações .sql e migrar.js (Supabase)

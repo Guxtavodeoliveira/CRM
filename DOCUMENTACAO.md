@@ -124,6 +124,7 @@ assets/js/vendor/pdf-lib.min.js  pdf-lib 1.17.1 (MIT), carregada só no 1º cliq
 assets/js/segmentos.js     segmentos do negócio: cadastro por funil, chips no
                            cartão e filtro do quadro (segmento, estado, cidade)
 assets/js/produtos.js      tabela de preços do funil: linhas, sublinhas, produtos
+assets/js/precos-cliente.js preços do cliente: preço combinado por cliente+produto (janela no cadastro, preenche o pedido)
                            com mínimo/médio/máximo e a anotação particular
 assets/js/ordenacao.js     ordenação por etapa do kanban (estado, cidade,
                            segmento em destaque, cadastro, último pedido)
@@ -136,6 +137,7 @@ banco/schema.sql           esquema do Postgres (rodar no SQL Editor do Supabase)
 banco/atualizar-campos.sql      migração: campos novos do cliente
 banco/atualizar-segmentos.sql   migração: tabelas de segmento (rodar uma vez)
 banco/atualizar-produtos.sql    migração: tabela de preços (rodar uma vez)
+banco/atualizar-precos-cliente.sql  migração: preços do cliente (rodar uma vez)
 banco/migrar.js            importa um crm-dados.json para o banco (Node + pg)
 testes/                    suítes de verificação (ver seção 9)
 
@@ -223,15 +225,15 @@ dados = {
 
 ### 4.2 O banco
 
-`banco/schema.sql` cria 16 tabelas: `perfis`, `representadas`, `funis`, `etapas`,
+`banco/schema.sql` cria 17 tabelas: `perfis`, `representadas`, `funis`, `etapas`,
 `clientes`, `pessoas`, `negocios`, `atividades`, `pedidos`, `pedido_itens`,
 `comentarios`, `opcoes`, `segmentos`, `negocio_segmentos`, `linhas_produto`,
-`produtos`. Mais 3 views de relatório: `v_pedidos`, `v_comissao_mensal`,
+`produtos`, `precos_cliente`. Mais 3 views de relatório: `v_pedidos`, `v_comissao_mensal`,
 `v_funil_resumo`.
 
 Quem já tem o banco criado não roda o `schema.sql` de novo: roda as migrações
-`banco/atualizar-segmentos.sql` e `banco/atualizar-produtos.sql`, que criam só
-as tabelas novas.
+`banco/atualizar-segmentos.sql`, `banco/atualizar-produtos.sql` e
+`banco/atualizar-precos-cliente.sql`, que criam só as tabelas novas.
 
 Decisões do esquema, todas deliberadas:
 
@@ -394,6 +396,8 @@ Isto existe para ninguém desfazer sem saber o motivo.
 | Botão principal **grafite**, não dourado | Dourado com texto branco dá 2,25:1 de contraste — ilegível |
 | Total do funil = pedido atual | Ao remover o campo "valor do negócio", os totais ficariam zerados |
 | "Vendas" do topo = todos os pedidos (atual + histórico) com data no período | O total do funil só olha o pedido atual e não bate com o vendido. Período padrão: mês corrente, sem gravar a escolha (sempre abre no mês). Segue `cardsFiltrados()`, igual ao total do lado. Data comparada como texto `AAAA-MM-DD` (sem fuso) |
+| Preços do cliente em tabela própria `precos_cliente` (cliente_id + produto_id, `unique`, `on delete cascade` nos dois) | O produto não tem preço fixo; cada cliente tem o seu dentro da faixa. Ligado por **id**, nunca por nome (nome parecido / produto renomeado não confundem). Na memória: `dados.precosCliente = [{id, clienteId, produtoId, preco}]`, com `clienteId = card.clienteId \|\| card.id` (a mesma chave que o banco usa). O pedido busca só em `cardAtual()` (o cartão onde o pedido é gravado) e só no momento de escolher o produto; item que já tinha preço não muda. `limparPrecosCliente()` roda ao carregar e em todo `salvar()`: tira preço de cliente/produto excluído e repetido. Sincroniza depois de produtos e clientes novos, apagando antes de gravar. Sem a tabela no banco: segue sem os preços e a janela fica só consulta (não deixa digitar o que se perderia). No cadastro edita-se uma cópia, gravada no Salvar |
+| "Duplicar negócio" removido | A cópia herdava `clienteId` e os ids dos pedidos: mudar a cópia mexia no cliente do original, os pedidos mudavam de negócio no banco e excluir a cópia apagava o cliente (e por cascata o negócio original). Cada CNPJ é um cliente só |
 | Celular parte 3: tabelas viram cartões (`.rel-tab` → `display:grid` por linha) | O nome do campo vem do cabeçalho: `celular.js` copia cada `<th>` para `data-r` nas células (um `MutationObserver` em `#relContent` e `#fichaContent` rotula a cada redesenho) e o CSS mostra com `::before`. Seletores com `:scope >` porque a tabela da ficha fica dentro da tabela da folha. `#relContent` rola inteiro com título/rodapé `sticky`. Os blocos de celular usam `@media screen and (max-width:820px)`: no papel (A4 ≈ 700–790px) um `max-width:820px` sem `screen` também valeria e mudava a impressão |
 | Janelas no celular em tela cheia (`.modal:not(.narrow)`) | `.narrow` (confirmar, pergunta, agendar) continua caixinha. Rodapé com `flex-wrap`; `.left` vai para uma linha própria. Na tela do negócio o `.deal` rola inteiro e `.deal-status` (editar/fechar) fica `position:fixed`; o stepper vira `<select id="stepSelect">` (só aparece no celular) que chama `moverEtapa()` |
 | Funil no celular só por CSS em `@media (max-width:820px)` + `celular.js` | No computador nada muda (comparado pixel a pixel). Colunas com `scroll-snap` uma por tela; a lista rola com a página (sem rolagem dentro da coluna); `.col-acts` escondido no celular porque ficava invisível mas tocável; campos com 16px para o iPhone não dar zoom |
@@ -472,7 +476,7 @@ importava. O que as originais cobriam, caso valha reconstruir em profundidade:
 
 | Suíte | Cobria |
 |---|---|
-| básica | boot, colunas, cadastro, validação, cartão no board, menu do botão direito, duplicar, editar, persistência, leitura de JSON antigo |
+| básica | boot, colunas, cadastro, validação, cartão no board, menu do botão direito, editar, persistência, leitura de JSON antigo |
 | upgrade | comentários em atividade, agenda hoje/amanhã/atrasadas, arrastar vertical com filtro ativo |
 | pedidos | pedido atual único, histórico, ordenação, comentários, editar sem perder número |
 | comissão | percentual com vírgula, dois totais, acumulado, persistência |

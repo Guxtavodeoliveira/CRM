@@ -51,6 +51,27 @@ dia (`2026-10-14`) aparece como 14/10, não 13/10. As suítes em jsdom continuam
 abrindo a ficha sem dizer a via, o que cai na via do fornecedor — por isso elas
 não mudaram.
 
+Os **Preços do cliente** foram verificados em navegador de verdade (43
+verificações) com dois clientes de nome parecido ("SAINT LEEZ" e "Saint Leez"):
+cada um puxa só o próprio preço no pedido; produto sem preço fica em branco;
+trocar o produto do item tira o preço que veio sozinho e mantém o digitado;
+digitar o nome inteiro também puxa; pedido já lançado não muda; janela por linha
+e sublinha, aviso de fora da faixa, Enter para o próximo, busca; nada grava antes
+do Salvar do cadastro e sair sem salvar pergunta; cliente novo; excluir produto
+ou cliente leva os preços; um preço só por cliente+produto; continua depois de
+recarregar; sem a tabela no banco a janela trava com o aviso do SQL; celular em
+tela cheia com campos de 16px. A parte do banco foi verificada com o Supabase
+simulado (15 verificações: só a diferença vai, apaga antes de gravar, sem a
+tabela não trava nada nem repete aviso, erro de leitura não derruba o CRM, ordem
+dentro da sincronização). No computador, pedido, ficha, relatórios, agenda e
+tela do negócio saíram idênticos pixel a pixel; só o cadastro mudou (a parte
+nova).
+
+Em dezembro/2026 as três suítes daqui foram postas em dia: a lista `arquivos`
+ganhou os arquivos novos (`pdf-pedido.js`, `vendas-periodo.js`, `celular.js`,
+`precos-cliente.js`) e o Supabase simulado do `smoke.js` aprendeu `.range()`
+(leitura em páginas). Voltaram a passar 37, 18 e 23.
+
 O **pedido, a ficha, os relatórios e a agenda no celular** (parte 3) foram
 verificados em navegador de verdade a 390px e 360px (49 verificações): janelas
 na tela toda, sem faixa vazia; nada saindo pelo lado; campos com 16px; salvar

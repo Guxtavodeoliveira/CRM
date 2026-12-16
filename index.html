@@ -326,6 +326,19 @@
         </div>
       </section>
 
+      <!-- Preços do cliente -->
+      <section class="sec">
+        <h3>Preços do cliente</h3>
+        <p class="sec-desc">O preço que você combinou com este cliente em cada produto, dentro da sua faixa de mínimo e máximo. No pedido, ao escolher o produto, ele já vem preenchido.</p>
+        <div class="pc-cad">
+          <button class="btn btn-soft" id="f_precosBtn" type="button">
+            <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.6 13.4l-7.2 7.2a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.5"/></svg>
+            Preços do cliente
+          </button>
+          <span class="pc-resumo" id="f_precosResumo">Nenhum preço combinado ainda</span>
+        </div>
+      </section>
+
       <!-- Dados bancários -->
       <section class="sec">
         <h3>Dados bancários</h3>
@@ -728,6 +741,52 @@
   </div>
 </div>
 
+<!-- ==================== MODAL: PREÇOS DO CLIENTE ==================== -->
+<div class="overlay" id="precosOverlay">
+  <div class="modal" style="max-width:920px" role="dialog" aria-modal="true" aria-labelledby="pcTitulo">
+    <div class="modal-head">
+      <div class="avatar-sq">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20.6 13.4l-7.2 7.2a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.5"/></svg>
+      </div>
+      <div style="flex:1;min-width:0">
+        <h2 id="pcTitulo">Preços do cliente</h2>
+        <div class="sub" id="pcSub">Cliente</div>
+      </div>
+      <button class="icon-btn lg" id="pcFechar" aria-label="Fechar">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+
+    <div class="modal-body">
+      <div class="pc-aviso hidden" id="pcAviso"></div>
+      <div class="pr-busca" style="padding-top:16px">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/></svg>
+        <input class="inp" id="pcBusca" type="search" placeholder="Buscar produto, linha ou sublinha" autocomplete="off">
+      </div>
+
+      <div class="pc-cab-col">
+        <span>Produto</span>
+        <span class="lb-min">Mínimo</span>
+        <span class="lb-med">Médio</span>
+        <span class="lb-max">Máximo</span>
+        <span>Preço do cliente</span>
+      </div>
+
+      <div id="pcArvore"></div>
+
+      <div class="pr-rodape">
+        <span class="hint">Preços <b>por unidade</b>. Produto sem preço fica em branco no pedido, para você digitar na hora.</span>
+      </div>
+    </div>
+
+    <div class="modal-foot">
+      <span class="left muted pc-conta" id="pcConta"></span>
+      <button class="btn" id="pcCancelar" type="button">Cancelar</button>
+      <button class="btn btn-primary" id="pcPronto" type="button">Pronto</button>
+    </div>
+  </div>
+</div>
+
 <!-- ==================== MODAL: SEGMENTOS ==================== -->
 <div class="overlay" id="segOverlay">
   <div class="modal narrow" role="dialog" aria-modal="true" aria-labelledby="segTitulo">
@@ -825,6 +884,7 @@
 <script src="assets/js/celular.js"></script>
 <script src="assets/js/segmentos.js"></script>
 <script src="assets/js/produtos.js"></script>
+<script src="assets/js/precos-cliente.js"></script>
 <script src="assets/js/ordenacao.js"></script>
 <script src="assets/js/agenda.js"></script>
 <script src="assets/js/exportar-agendor.js"></script>

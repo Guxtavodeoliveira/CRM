@@ -2043,3 +2043,60 @@ select.inp{appearance:none;}
   .ag-emp{font-size:13.5px;}
   .ag-nota{font-size:13.5px;}
 }
+
+/* =========================================================
+   PREÇOS DO CLIENTE (precos-cliente.js)
+   Botão no cadastro do cliente + janela com todos os produtos do
+   funil, igual ao cadastro de produtos, com uma coluna a mais:
+   o preço combinado com este cliente.
+   ========================================================= */
+#precosOverlay{z-index:136;}
+.pc-cad{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:12px;}
+.pc-resumo{font-size:13px;color:var(--muted);}
+.pc-resumo b{color:var(--ink);}
+.pc-pendente{color:#8A6116;font-weight:600;}
+.pc-aviso{
+  background:var(--orange-50);border:1px solid #F2DDB8;color:#8A6116;
+  border-radius:var(--r);padding:10px 12px;font-size:13px;line-height:1.5;margin-top:16px;
+}
+.pc-cab-col, .pc-item{
+  display:grid;grid-template-columns:1fr 104px 104px 104px 150px;gap:10px;
+}
+.pc-cab-col{
+  padding:0 12px 7px 26px;font-size:10.5px;font-weight:800;
+  letter-spacing:.06em;text-transform:uppercase;color:var(--muted-2);
+}
+.pc-cab-col span:nth-child(n+2){text-align:right;}
+.pc-item{
+  align-items:center;padding:8px 12px 8px 26px;
+  border-top:1px solid var(--line-2);font-size:13px;
+}
+.pc-item.recuo{padding-left:40px;}
+.pc-item:hover{background:#FCFBF8;}
+.pc-nome{color:var(--ink);font-weight:600;}
+.pc-item .pr-preco i{display:none;}
+.pc-campo{display:flex;flex-direction:column;align-items:stretch;gap:3px;}
+.pc-campo .inp{padding:7px 10px;font-size:13.5px;text-align:right;font-weight:700;}
+.pc-campo .inp::placeholder{font-weight:500;}
+.pc-fora{font-size:10px;font-weight:800;color:var(--red);text-transform:uppercase;letter-spacing:.03em;text-align:right;}
+.pc-fora:empty{display:none;}
+.pc-conta{font-size:12.5px;}
+
+@media screen and (max-width:820px){
+  .pc-cad .btn{flex:1 1 100%;justify-content:center;min-height:44px;}
+  .pc-cab-col{display:none;}
+  .pc-item, .pc-item.recuo{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px 10px;padding:12px 13px;}
+  .pc-nome{grid-column:1/-1;font-size:15px;}
+  .pc-item .pr-preco{text-align:left;font-size:13.5px;}
+  .pc-item .pr-preco i{
+    display:block;font-style:normal;font-size:10px;font-weight:800;
+    letter-spacing:.05em;text-transform:uppercase;color:var(--muted);margin-bottom:1px;
+  }
+  .pc-campo{grid-column:1/-1;margin-top:4px;}
+  .pc-campo::before{
+    content:"Preço do cliente";font-size:10px;font-weight:800;
+    letter-spacing:.05em;text-transform:uppercase;color:var(--muted);
+  }
+  .pc-campo .inp{font-size:16px;text-align:left;padding:10px 12px;}
+  .pc-fora{text-align:left;}
+}

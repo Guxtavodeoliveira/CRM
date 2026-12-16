@@ -69,6 +69,7 @@ ligarVendasPeriodo();
 ligarCelular();
 ligarSegmentos();
 ligarProdutos();
+ligarPrecosCliente();
 ligarOrdenacao();
 ligarPedidoModal();
 ligarEmpresa();

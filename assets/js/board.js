@@ -321,7 +321,6 @@ function abrirMenu(ev, cardId){
     ${item("note","Escrever nota","ag_nota")}
     <hr>
     ${card.whatsapp || card.celular ? item("whats","Abrir conversa no WhatsApp","wa") : ""}
-    ${item("copy","Duplicar negócio","duplicar")}
     ${item("trash","Excluir negócio","excluir","danger")}
   `;
 
@@ -350,20 +349,6 @@ async function acaoMenu(fn, card){
   }
   if(["ganho","perdido","andamento"].includes(fn)){
     definirStatus(card.id, fn);
-    return;
-  }
-  if(fn === "duplicar"){
-    const copia = JSON.parse(JSON.stringify(card));
-    copia.id = uid();
-    copia.numero = proximoNumero();
-    copia.nome = card.nome + " (cópia)";
-    copia.codigo = copia.numero + "-" + uid() + "@crm.local";
-    copia.agendamentos = [];
-    copia.criadoEm = new Date().toISOString();
-    copia.atualizadoEm = copia.criadoEm;
-    dados.cards.push(copia);
-    salvar(); render();
-    toast("Negócio duplicado.");
     return;
   }
   if(fn === "excluir"){

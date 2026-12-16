@@ -46,6 +46,7 @@ function fakeSb(tabelas){
     const ok = data => Promise.resolve({ data, error:null });
     st.select = () => st; st.order = () => st; st.eq = () => st;
     st.in = () => st;
+    st.range = (de, ate) => ok((tabelas[nome]||[]).slice(de, ate + 1));   // leitura em páginas (lerTudo)
     st.single = () => ok((tabelas[nome]||[])[0] || null);
     st.upsert = (rows, opt) => { log.push({op:"upsert", tabela:nome, rows:[].concat(rows), opt}); return ok(rows); };
     st.insert = rows => {
@@ -94,7 +95,8 @@ function montar(modo, tabelas){
   w.__sbFake = sbFake;
 
   const arquivos = ["config.js","auth.js","util.js","storage.js","banco.js","board.js",
-                    "empresa.js","negocio.js","pedidos.js","relatorios.js","segmentos.js","produtos.js","ordenacao.js","agenda.js",
+                    "empresa.js","negocio.js","pedidos.js","pdf-pedido.js","relatorios.js","vendas-periodo.js","celular.js",
+                    "segmentos.js","produtos.js","precos-cliente.js","ordenacao.js","agenda.js",
                     "exportar-agendor.js","usuario.js","main.js"];
   let codigo = "const location = window.__loc;\n" +
     arquivos.map(f => fs.readFileSync(RAIZ + "assets/js/" + f, "utf8")).join("\n;\n");
