@@ -52,6 +52,10 @@ você tem backup automático. Só não deixe o CRM aberto em dois computadores a
 - Buscar por nome, CNPJ, telefone, cidade, produto ou pessoa de contato.
 - Filtrar por Em andamento / Ganhos / Perdidos.
 - Total em R$ por etapa e no funil inteiro (soma o **pedido atual** de cada negócio).
+- **No celular** o funil se ajeita sozinho: ferramentas recolhidas no botão
+  **Mais** (com o número de filtros ligados), fileira de etapas para pular de
+  uma para outra, uma etapa por tela deslizando para o lado, cartões maiores
+  com o nome inteiro e o **Adicionar negócio** flutuante.
 - **Vendas do período**, na barra de cima ao lado do total: soma **todos os
   pedidos** — o atual e os antigos do histórico — com data dentro do período.
   Abre sempre no mês corrente (dia 1 ao último dia); no botão do calendário dá

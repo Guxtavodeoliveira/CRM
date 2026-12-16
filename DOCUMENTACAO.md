@@ -119,6 +119,7 @@ assets/js/agenda.js        painel Hoje / Amanhã / Período
 assets/js/relatorios.js    relatórios: vendas e comissões, clientes e produtos
 assets/js/vendas-periodo.js  "Vendas" na barra de cima: soma todos os pedidos do período
 assets/js/pdf-pedido.js    PDF da ficha gerado no navegador (pdf-lib) e "Efetivar pedido" (WhatsApp)
+assets/js/celular.js       funil no celular: botão "Mais" e fileira de etapas (o visual fica no app.css)
 assets/js/vendor/pdf-lib.min.js  pdf-lib 1.17.1 (MIT), carregada só no 1º clique em PDF
 assets/js/segmentos.js     segmentos do negócio: cadastro por funil, chips no
                            cartão e filtro do quadro (segmento, estado, cidade)
@@ -393,6 +394,7 @@ Isto existe para ninguém desfazer sem saber o motivo.
 | Botão principal **grafite**, não dourado | Dourado com texto branco dá 2,25:1 de contraste — ilegível |
 | Total do funil = pedido atual | Ao remover o campo "valor do negócio", os totais ficariam zerados |
 | "Vendas" do topo = todos os pedidos (atual + histórico) com data no período | O total do funil só olha o pedido atual e não bate com o vendido. Período padrão: mês corrente, sem gravar a escolha (sempre abre no mês). Segue `cardsFiltrados()`, igual ao total do lado. Data comparada como texto `AAAA-MM-DD` (sem fuso) |
+| Funil no celular só por CSS em `@media (max-width:820px)` + `celular.js` | No computador nada muda (comparado pixel a pixel). Colunas com `scroll-snap` uma por tela; a lista rola com a página (sem rolagem dentro da coluna); `.col-acts` escondido no celular porque ficava invisível mas tocável; campos com 16px para o iPhone não dar zoom |
 | PDF da ficha gerado no navegador (pdf-lib) e baixado com `<a download>` | A impressão não deixa escolher o nome do arquivo (com "Microsoft Print to PDF" a janela vem vazia). Nome: `<razão social ou nome> <AAAAMMDD de hoje>`. PDF de texto (fontes padrão Helvetica, WinAnsi: acentos ok; o que a fonte não tem vira a letra sem acento ou some). Metadados sem autor/programa, para a via do cliente não entregar a consultoria |
 | "Efetivar pedido" = baixar o PDF + abrir `web.whatsapp.com/send?phone=…&text=…` (celular: `wa.me` / compartilhar do sistema) | O WhatsApp não aceita anexo vindo de link; o PDF é arrastado à mão. A aba é aberta já no clique (`about:blank`) e só depois recebe o endereço, senão o bloqueador de pop-up barra. Número e e-mail de cópia em `config.js` |
 | Coluna `pedidos.frete` com gravação tolerante | Se o SQL `banco/atualizar-frete.sql` não foi rodado, `gravarPedidos()` grava sem o frete e avisa uma vez, em vez de recusar o pedido inteiro |

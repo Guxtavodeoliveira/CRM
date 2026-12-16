@@ -149,6 +149,13 @@
       <input id="searchInput" type="search" placeholder="Buscar no funil" aria-label="Buscar no funil">
     </div>
 
+    <!-- só no celular: abre/fecha relatórios, segmentos, planilhas e filtros -->
+    <button class="btn btn-soft so-celular" id="maisBtn" type="button" aria-expanded="false" aria-controls="filtrosBoard">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>
+      <span id="maisTxt">Mais</span>
+      <span class="cnt hidden" id="maisCnt"></span>
+    </button>
+
     <div class="seg" id="agendaSeg" role="group" aria-label="Atividades agendadas">
       <button data-agenda="hoje"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7.5V12l3.5 2"/></svg>Hoje <span class="cnt hidden" id="cntHoje"></span></button>
       <button data-agenda="amanha">Amanhã <span class="cnt hidden" id="cntAmanha"></span></button>
@@ -251,6 +258,9 @@
     <button class="btn btn-soft hidden" id="fLimpar" type="button">Limpar filtros</button>
     <span class="filtros-info" id="fInfo"></span>
   </div>
+
+  <!-- só no celular: atalho para cada etapa do funil (celular.js) -->
+  <nav class="etapas-nav" id="etapasNav" aria-label="Etapas do funil"></nav>
 
   <div id="board"></div>
 </div>
@@ -812,6 +822,7 @@
 <script src="assets/js/pdf-pedido.js"></script>
 <script src="assets/js/relatorios.js"></script>
 <script src="assets/js/vendas-periodo.js"></script>
+<script src="assets/js/celular.js"></script>
 <script src="assets/js/segmentos.js"></script>
 <script src="assets/js/produtos.js"></script>
 <script src="assets/js/ordenacao.js"></script>

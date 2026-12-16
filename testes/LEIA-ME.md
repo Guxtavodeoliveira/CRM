@@ -51,6 +51,14 @@ dia (`2026-10-14`) aparece como 14/10, não 13/10. As suítes em jsdom continuam
 abrindo a ficha sem dizer a via, o que cai na via do fornecedor — por isso elas
 não mudaram.
 
+O **funil no celular** (parte 1) foi verificado em navegador de verdade a
+390px e 360px, com 16 negócios, nomes compridos, segmentos e atividades:
+ferramentas recolhidas e o *Mais* abrindo tudo (e contando filtro ligado);
+fileira de etapas levando até a etapa, marcando a etapa ao deslizar e presa no
+topo ao rolar; nenhum nome cortado no meio; página sem rolagem para o lado;
+cartão e botão flutuante abrindo as janelas certas. No computador (1440px) as
+imagens antes/depois saíram idênticas pixel a pixel.
+
 O **PDF baixado, o Frete e o "Efetivar pedido"** foram verificados em
 navegador de verdade, com o PDF lido de volta (`pdftotext`, `pdfinfo`,
 `pdfimages`): nome do arquivo `<razão social> <AAAAMMDD>` nas duas vias (e o

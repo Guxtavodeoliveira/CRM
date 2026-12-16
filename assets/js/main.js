@@ -66,6 +66,7 @@ ligarEscolhaPeriodo();
 ligarFicha();
 ligarRelatorios();
 ligarVendasPeriodo();
+ligarCelular();
 ligarSegmentos();
 ligarProdutos();
 ligarOrdenacao();

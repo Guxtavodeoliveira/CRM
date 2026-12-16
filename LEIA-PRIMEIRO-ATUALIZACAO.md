@@ -15,7 +15,46 @@ tem uma versão mais nova". Para atualizar a pasta, peça no chat ou rode
 
 ---
 
-## Esta versão TEM um SQL novo (1 linha) — para o Frete
+## Esta versão NÃO mexe no banco
+
+Não precisa rodar nada no Supabase. (Se ainda não rodou o SQL do frete da
+versão anterior, ele continua valendo — veja mais abaixo.)
+
+---
+
+## O que mudou nesta versão — funil no celular (parte 1)
+
+Só muda em tela de celular (até 820px de largura). **No computador fica
+tudo igual** — conferido imagem por imagem.
+
+- **Ferramentas recolhidas.** No topo do funil ficam só a **busca**, o
+  **Hoje / Amanhã / Personalizado** e um botão **Mais**. O *Mais* abre
+  Relatórios, Segmentos, Produtos, Importar, Exportar, Planilhas e os
+  filtros (segmento, estado, cidade). Se algum filtro estiver ligado, o *Mais*
+  mostra um número — para você não esquecer um filtro escondido.
+- **Fileira de etapas.** Logo acima das colunas, um botão para cada etapa com
+  quantos negócios ela tem. Tocar leva direto até a etapa; deslizar o funil
+  com o dedo marca a etapa que está na tela. A fileira fica presa no topo
+  enquanto você rola a lista para baixo.
+- **Uma etapa por tela.** Cada coluna ocupa a largura do celular e o funil
+  desliza para o lado, parando certinho em cada etapa (aparece um pedaço da
+  próxima, para saber que tem mais).
+- **Cartões maiores e com o nome inteiro.** Letra maior em tudo, e o nome do
+  cliente quebra em até 3 linhas em vez de cortar com "…".
+- **Adicionar negócio** virou um botão flutuante no canto de baixo.
+- **Barra de cima** rola junto com a página, liberando espaço para os cartões.
+- **Campos com letra de 16px** — no iPhone, campo com letra menor faz a tela
+  dar zoom sozinha quando você toca nele.
+- Mover, reordenar e excluir **etapas** ficou só no computador (no celular os
+  botõezinhos invisíveis do cabeçalho podiam ser tocados sem querer). Mudar um
+  negócio de etapa continua pela tela do negócio.
+
+Próximas partes: 2) tela do negócio e cadastro do cliente; 3) pedido, ficha,
+relatórios e agenda.
+
+---
+
+## Versão anterior — SQL do Frete (1 linha)
 
 1. Abra o Supabase → **SQL Editor** → **New query**.
 2. Cole tudo o que está em **`banco/atualizar-frete.sql`** e clique em **Run**.
@@ -26,7 +65,7 @@ funciona normal, mas o frete não fica gravado (ele avisa uma vez).
 
 ---
 
-## O que mudou nesta versão — PDF com nome certo, Frete e "Efetivar pedido"
+## Versão anterior — PDF com nome certo, Frete e "Efetivar pedido"
 
 **PDF baixa direto com o nome certo.** Na ficha do pedido, o botão principal
 agora é **Baixar PDF**: o arquivo é montado no próprio CRM e baixa direto, já

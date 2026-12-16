@@ -87,6 +87,7 @@ function render(){
   atualizarContadoresAgenda();
   if(typeof renderFiltrosBoard === "function") renderFiltrosBoard();
   if(typeof renderMenuFunis === "function") renderMenuFunis();
+  if(typeof depoisDoRenderCelular === "function") depoisDoRenderCelular(visiveis);
 }
 
 /* ---------------- arrastar: marcador de posição ---------------- */

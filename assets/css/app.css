@@ -1763,3 +1763,97 @@ select.inp{appearance:none;}
   padding:8px 10px; border-radius:var(--r-sm); font-size:13px; color:var(--ink-2);
 }
 .ord-limpar:hover{ background:var(--red-50); color:var(--red); }
+
+/* =========================================================
+   FUNIL NO CELULAR (tela de até 820px)  — celular.js
+   - a barra de cima rola junto com a página (não fica presa);
+   - ferramentas recolhidas atrás do botão "Mais";
+   - fileira de etapas presa no topo, para pular de etapa;
+   - uma etapa por tela, deslizando para o lado;
+   - cartões maiores, com o nome inteiro (até 3 linhas);
+   - "Adicionar negócio" vira um botão flutuante embaixo;
+   - campos com letra 16px (menor que isso o iPhone dá zoom).
+   No computador nada muda.
+   ========================================================= */
+.so-celular{display:none;}
+.etapas-nav{display:none;}
+
+@media (max-width:820px){
+  .topbar{position:static;}
+
+  /* ---- ferramentas: busca + Hoje/Amanhã sempre; o resto no "Mais" ---- */
+  .toolbar{padding:10px 12px 8px;gap:8px;}
+  .toolbar .search{flex:1 1 0;min-width:0;}
+  .toolbar .search input{width:100%;}
+  .so-celular{display:inline-flex;}
+  #maisBtn{flex:0 0 auto;gap:6px;padding:9px 12px;}
+  #agendaSeg{order:5;flex:1 1 100%;display:flex;}
+  #agendaSeg button{flex:1;justify-content:center;padding:8px 6px;font-size:13.5px;}
+  body:not(.toolbar-aberta) .toolbar > :not(.search):not(#maisBtn):not(#agendaSeg):not(#newDealBtn){display:none;}
+  body:not(.toolbar-aberta) #filtrosBoard{display:none;}
+  body.toolbar-aberta .toolbar .topbar-spacer{display:none;}
+  body.toolbar-aberta .toolbar > .menu-wrap,
+  body.toolbar-aberta .toolbar > .btn:not(#maisBtn):not(#newDealBtn){order:6;}
+  body.toolbar-aberta .toolbar > .seg:not(#agendaSeg){order:7;}
+  #filtrosBoard{padding:0 12px 10px;gap:8px;}
+
+  /* ---- "Adicionar negócio" flutuante ---- */
+  #newDealBtn{
+    position:fixed;right:14px;bottom:calc(16px + env(safe-area-inset-bottom, 0px));z-index:60;
+    border-radius:999px;padding:14px 20px;font-size:14.5px;
+    box-shadow:0 10px 28px rgba(20,18,14,.28);
+  }
+
+  /* ---- fileira de etapas, presa no topo ao rolar ---- */
+  .etapas-nav{
+    display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;
+    position:sticky;top:0;z-index:25;
+    padding:8px 12px;background:var(--bg);border-bottom:1px solid var(--line-2);
+  }
+  .etapas-nav::-webkit-scrollbar{display:none;}
+  .etapas-nav button{
+    flex:0 0 auto;display:inline-flex;align-items:center;gap:7px;
+    border:1px solid var(--line);background:#fff;border-radius:999px;
+    padding:7px 12px;font-size:13px;font-weight:700;color:var(--ink-2);white-space:nowrap;
+  }
+  .etapas-nav button .n{font-size:11.5px;font-weight:800;color:var(--muted);}
+  .etapas-nav button.on{background:var(--brand-700);border-color:var(--brand-700);color:var(--ouro);}
+  .etapas-nav button.on .n{color:var(--ouro);opacity:.85;}
+
+  /* ---- funil: uma etapa por tela, desliza para o lado ---- */
+  #board{
+    gap:10px;padding:10px 12px 104px;min-height:0;
+    scroll-snap-type:x mandatory;scroll-padding-left:12px;
+    overscroll-behavior-x:contain;
+  }
+  .column{
+    width:calc(100vw - 44px);flex:0 0 calc(100vw - 44px);
+    max-height:none;padding:12px;scroll-snap-align:start;
+  }
+  .add-column{flex:0 0 calc(100vw - 44px);scroll-snap-align:start;}
+  .cards{overflow:visible;gap:10px;}
+  .col-acts{display:none;}            /* mover/excluir etapa: só no computador */
+  .col-title{font-size:13px;}
+  .col-meta{font-size:13px;}
+  .add-card{font-size:14px;padding:12px;}
+
+  /* ---- cartões maiores, nome inteiro ---- */
+  .card{padding:13px 14px;cursor:pointer;}
+  .card-top{align-items:flex-start;gap:7px;margin-bottom:4px;}
+  .card-num{font-size:12px;padding-top:3px;}
+  .card-name{
+    font-size:15.5px;line-height:1.3;white-space:normal;text-overflow:clip;overflow-wrap:anywhere;
+    display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;
+  }
+  .card-sub{font-size:13.5px;margin-top:2px;}
+  .card-value{font-size:14px;}
+  .card-badge{font-size:12.5px;padding:4px 10px;}
+  .card-tags{gap:5px;margin-top:9px;}
+  .tag{font-size:12px;padding:3px 7px;}
+  .card-segs{gap:5px;margin-top:9px;}
+  .seg-chip{font-size:11.5px;padding:4px 8px;}
+  .seg-add{font-size:12.5px;}
+
+  /* ---- letra de 16px nos campos (o iPhone dá zoom abaixo disso) ---- */
+  input:not(.col-title):not([type=checkbox]):not([type=radio]), select, textarea{font-size:16px;}
+}
