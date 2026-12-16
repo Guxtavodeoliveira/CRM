@@ -22,7 +22,36 @@ versão anterior, ele continua valendo — veja mais abaixo.)
 
 ---
 
-## O que mudou nesta versão — funil no celular (parte 1)
+## O que mudou nesta versão — celular, parte 2: tela do negócio e cadastro
+
+Também só no celular (até 820px). No computador fica tudo igual — as janelas
+foram comparadas imagem por imagem.
+
+- **Janelas em tela cheia.** Tela do negócio, cadastro do cliente, novo pedido
+  e as outras janelas grandes ocupam a tela inteira do celular, sem a margem
+  em volta. As caixinhas pequenas (confirmação, agendar atividade) continuam
+  pequenas, no meio.
+- **Nenhum botão saindo da tela.** O rodapé das janelas quebra em linhas — no
+  cadastro do cliente, o *Excluir cliente* (que ficava cortado) foi para uma
+  linha só dele, embaixo de *Cancelar* e *Salvar*.
+- **Tela do negócio:**
+  - as etapas (aquelas setas que ficavam ilegíveis) viraram uma **lista**:
+    toque em *Etapa* e escolha para onde o negócio vai, com os dias na etapa
+    ao lado;
+  - a tela rola inteira, e os botões de **editar** e **fechar (X)** ficam
+    flutuando no canto de cima, sempre à mão;
+  - os tipos de atividade (Nota, E-mail, Ligação, WhatsApp…) quebram em
+    linhas em vez de sumir pela direita; *Prazo*, *Já concluída* e *Registrar
+    atividade* ficam maiores para o dedo;
+  - as abas *Histórico de atividades / WhatsApp / Pedidos* cabem na tela, e as
+    atividades do histórico usam a largura toda.
+- **Cadastro do cliente:** os campos que ficavam espremidos lado a lado (CEP,
+  estado, bairro, número) agora ocupam a largura toda; letra de 16px em todos
+  os campos.
+
+---
+
+## Versão anterior — funil no celular (parte 1)
 
 Só muda em tela de celular (até 820px de largura). **No computador fica
 tudo igual** — conferido imagem por imagem.
@@ -49,8 +78,7 @@ tudo igual** — conferido imagem por imagem.
   botõezinhos invisíveis do cabeçalho podiam ser tocados sem querer). Mudar um
   negócio de etapa continua pela tela do negócio.
 
-Próximas partes: 2) tela do negócio e cadastro do cliente; 3) pedido, ficha,
-relatórios e agenda.
+Próxima parte: 3) pedido, ficha, relatórios e agenda.
 
 ---
 

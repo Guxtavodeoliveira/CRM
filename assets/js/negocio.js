@@ -99,6 +99,14 @@ function stepper(card){
     <button class="step-nav" id="stepPrev" ${i <= 0 ? "disabled" : ""} title="Etapa anterior">${icon("arrowl",15,2.2)}</button>
     <div class="steps">${steps}</div>
     <button class="step-nav" id="stepNext" ${i >= dados.columns.length-1 ? "disabled" : ""} title="Próxima etapa">${icon("arrowr",15,2.2)}</button>
+    <!-- no celular as setas viram uma lista de etapas (o CSS troca uma pela outra) -->
+    <label class="etapa-sel">
+      <span class="etapa-sel-rot">Etapa</span>
+      <select id="stepSelect" aria-label="Etapa do negócio">
+        ${dados.columns.map(col => `<option value="${col.id}" ${col.id === card.columnId ? "selected" : ""}>${esc(col.name)}</option>`).join("")}
+      </select>
+      <span class="etapa-sel-dias">${icon("clock",11,2.2)} ${dias === 0 ? "<1d" : dias + "d"}</span>
+    </label>
   </div>`;
 }
 
@@ -429,6 +437,8 @@ function ligarNegocio(card){
   const prev = box.querySelector("#stepPrev"), next = box.querySelector("#stepNext");
   if(prev) prev.onclick = () => moverEtapa(card, dados.columns[i-1].id);
   if(next) next.onclick = () => moverEtapa(card, dados.columns[i+1].id);
+  const sel = box.querySelector("#stepSelect");
+  if(sel) sel.onchange = () => moverEtapa(card, sel.value);
 
   // composer
   box.querySelectorAll(".ctab").forEach(b => {

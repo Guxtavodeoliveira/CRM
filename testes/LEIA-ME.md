@@ -51,6 +51,14 @@ dia (`2026-10-14`) aparece como 14/10, não 13/10. As suítes em jsdom continuam
 abrindo a ficha sem dizer a via, o que cai na via do fornecedor — por isso elas
 não mudaram.
 
+A **tela do negócio e o cadastro no celular** (parte 2) foram verificados em
+navegador de verdade a 390px: janela em tela cheia; as 3 abas do histórico
+cabendo; a lista de etapas trocando o negócio de etapa; a tela rolando inteira
+com o X sempre visível; registrar atividade; os botões do rodapé do cadastro
+inteiros na tela; nenhum campo espremido; salvar o cadastro; e a caixinha de
+confirmação continuando pequena. No computador, tela do negócio, cadastro,
+agendar, relatório e confirmação saíram idênticos pixel a pixel.
+
 O **funil no celular** (parte 1) foi verificado em navegador de verdade a
 390px e 360px, com 16 negócios, nomes compridos, segmentos e atividades:
 ferramentas recolhidas e o *Mais* abrindo tudo (e contando filtro ligado);

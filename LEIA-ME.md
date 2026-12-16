@@ -55,7 +55,9 @@ você tem backup automático. Só não deixe o CRM aberto em dois computadores a
 - **No celular** o funil se ajeita sozinho: ferramentas recolhidas no botão
   **Mais** (com o número de filtros ligados), fileira de etapas para pular de
   uma para outra, uma etapa por tela deslizando para o lado, cartões maiores
-  com o nome inteiro e o **Adicionar negócio** flutuante.
+  com o nome inteiro e o **Adicionar negócio** flutuante. As janelas grandes
+  abrem em tela cheia; na tela do negócio as etapas viram uma lista e o
+  editar/fechar ficam sempre à mão.
 - **Vendas do período**, na barra de cima ao lado do total: soma **todos os
   pedidos** — o atual e os antigos do histórico — com data dentro do período.
   Abre sempre no mês corrente (dia 1 ao último dia); no botão do calendário dá
