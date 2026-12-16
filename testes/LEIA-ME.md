@@ -51,6 +51,20 @@ dia (`2026-10-14`) aparece como 14/10, não 13/10. As suítes em jsdom continuam
 abrindo a ficha sem dizer a via, o que cai na via do fornecedor — por isso elas
 não mudaram.
 
+O **pedido, a ficha, os relatórios e a agenda no celular** (parte 3) foram
+verificados em navegador de verdade a 390px e 360px (49 verificações): janelas
+na tela toda, sem faixa vazia; nada saindo pelo lado; campos com 16px; salvar
+pedido; botões da aba Pedidos tocáveis; itens da ficha e as tabelas dos três
+relatórios virando cartões com o rótulo certo em cada campo, inclusive depois
+de trocar período, agrupamento, ordem, filtro e via da ficha; baixar o PDF;
+períodos em 2 fileiras; ao rolar o relatório, filtros subindo e título/botões
+parados; agenda com Hoje/Amanhã/Período numa fileira e abrindo o negócio. No
+computador (1440px) pedido, aba Pedidos, ficha (2 vias), relatórios, agenda e
+período saíram idênticos pixel a pixel; e o PDF de impressão dos relatórios e
+da ficha (gerado em A4) saiu igual ao de antes do celular — só muda o horário
+do "Emitido em". Também conferido: numa tela de celular em modo impressão a
+tabela continua tabela.
+
 A **tela do negócio e o cadastro no celular** (parte 2) foram verificados em
 navegador de verdade a 390px: janela em tela cheia; as 3 abas do histórico
 cabendo; a lista de etapas trocando o negócio de etapa; a tela rolando inteira

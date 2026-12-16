@@ -119,7 +119,7 @@ assets/js/agenda.js        painel Hoje / Amanhã / Período
 assets/js/relatorios.js    relatórios: vendas e comissões, clientes e produtos
 assets/js/vendas-periodo.js  "Vendas" na barra de cima: soma todos os pedidos do período
 assets/js/pdf-pedido.js    PDF da ficha gerado no navegador (pdf-lib) e "Efetivar pedido" (WhatsApp)
-assets/js/celular.js       funil no celular: botão "Mais" e fileira de etapas (o visual fica no app.css)
+assets/js/celular.js       celular: botão "Mais", fileira de etapas e rótulos das tabelas em cartões (o visual fica no app.css)
 assets/js/vendor/pdf-lib.min.js  pdf-lib 1.17.1 (MIT), carregada só no 1º clique em PDF
 assets/js/segmentos.js     segmentos do negócio: cadastro por funil, chips no
                            cartão e filtro do quadro (segmento, estado, cidade)
@@ -394,6 +394,7 @@ Isto existe para ninguém desfazer sem saber o motivo.
 | Botão principal **grafite**, não dourado | Dourado com texto branco dá 2,25:1 de contraste — ilegível |
 | Total do funil = pedido atual | Ao remover o campo "valor do negócio", os totais ficariam zerados |
 | "Vendas" do topo = todos os pedidos (atual + histórico) com data no período | O total do funil só olha o pedido atual e não bate com o vendido. Período padrão: mês corrente, sem gravar a escolha (sempre abre no mês). Segue `cardsFiltrados()`, igual ao total do lado. Data comparada como texto `AAAA-MM-DD` (sem fuso) |
+| Celular parte 3: tabelas viram cartões (`.rel-tab` → `display:grid` por linha) | O nome do campo vem do cabeçalho: `celular.js` copia cada `<th>` para `data-r` nas células (um `MutationObserver` em `#relContent` e `#fichaContent` rotula a cada redesenho) e o CSS mostra com `::before`. Seletores com `:scope >` porque a tabela da ficha fica dentro da tabela da folha. `#relContent` rola inteiro com título/rodapé `sticky`. Os blocos de celular usam `@media screen and (max-width:820px)`: no papel (A4 ≈ 700–790px) um `max-width:820px` sem `screen` também valeria e mudava a impressão |
 | Janelas no celular em tela cheia (`.modal:not(.narrow)`) | `.narrow` (confirmar, pergunta, agendar) continua caixinha. Rodapé com `flex-wrap`; `.left` vai para uma linha própria. Na tela do negócio o `.deal` rola inteiro e `.deal-status` (editar/fechar) fica `position:fixed`; o stepper vira `<select id="stepSelect">` (só aparece no celular) que chama `moverEtapa()` |
 | Funil no celular só por CSS em `@media (max-width:820px)` + `celular.js` | No computador nada muda (comparado pixel a pixel). Colunas com `scroll-snap` uma por tela; a lista rola com a página (sem rolagem dentro da coluna); `.col-acts` escondido no celular porque ficava invisível mas tocável; campos com 16px para o iPhone não dar zoom |
 | PDF da ficha gerado no navegador (pdf-lib) e baixado com `<a download>` | A impressão não deixa escolher o nome do arquivo (com "Microsoft Print to PDF" a janela vem vazia). Nome: `<razão social ou nome> <AAAAMMDD de hoje>`. PDF de texto (fontes padrão Helvetica, WinAnsi: acentos ok; o que a fonte não tem vira a letra sem acento ou some). Metadados sem autor/programa, para a via do cliente não entregar a consultoria |

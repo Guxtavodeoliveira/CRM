@@ -22,7 +22,37 @@ versão anterior, ele continua valendo — veja mais abaixo.)
 
 ---
 
-## O que mudou nesta versão — celular, parte 2: tela do negócio e cadastro
+## O que mudou nesta versão — celular, parte 3: pedido, ficha, relatórios e agenda
+
+Com esta parte o CRM inteiro fica usável no celular. Também só muda em tela de
+celular (até 820px); no computador fica tudo igual — conferido imagem por
+imagem, e os relatórios e a ficha impressos (ou salvos em PDF) também saem
+iguais.
+
+- **Ficha do pedido, relatórios e agenda ocupam a tela toda** — acabou a faixa
+  vazia que sobrava embaixo.
+- **Tabelas viram cartões.** Nos relatórios (vendas, produtos e clientes) e nos
+  itens da ficha do pedido, cada linha vira um bloquinho com o nome do campo
+  em cima do valor (Data, Pedido, Venda, Comissão…). O nome do cliente ou do
+  produto vira o título do cartão. Nada de rolar a tela para o lado.
+- **Relatórios:**
+  - os períodos (Este mês, Mês passado, Últimos 30 dias…) ficam em 2 fileiras,
+    todos à vista — o *Tudo* não some mais pela direita;
+  - as datas *De / Até* e os filtros (Etapa, Estado, Cidade, Ordenar por,
+    Linha) ocupam a largura da tela, com letra de 16px (o iPhone não dá zoom);
+  - o relatório inteiro rola: os filtros sobem junto, e o título e os botões
+    **Excel / Imprimir** ficam parados.
+- **Agenda:** *Hoje / Amanhã / Período* ganharam uma fileira só deles, e o
+  título "Atividades de hoje" voltou a caber numa linha.
+- **Aba Pedidos do negócio:** os botões de cada pedido (Comentários, PDF
+  fornecedor, PDF cliente, Editar, Excluir) ficaram maiores para o dedo.
+- **Conserto na impressão:** a parte 1 tinha deixado as etiquetas de cidade um
+  pouco maiores no relatório impresso. Agora o que é do celular vale só na
+  tela, e o papel sai como antes.
+
+---
+
+## Versão anterior — celular, parte 2: tela do negócio e cadastro
 
 Também só no celular (até 820px). No computador fica tudo igual — as janelas
 foram comparadas imagem por imagem.

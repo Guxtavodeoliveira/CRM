@@ -57,7 +57,9 @@ você tem backup automático. Só não deixe o CRM aberto em dois computadores a
   uma para outra, uma etapa por tela deslizando para o lado, cartões maiores
   com o nome inteiro e o **Adicionar negócio** flutuante. As janelas grandes
   abrem em tela cheia; na tela do negócio as etapas viram uma lista e o
-  editar/fechar ficam sempre à mão.
+  editar/fechar ficam sempre à mão. Nos relatórios e na ficha do pedido as
+  tabelas viram cartões (nome do campo em cima do valor), sem rolar para o
+  lado; a impressão e o PDF continuam iguais aos do computador.
 - **Vendas do período**, na barra de cima ao lado do total: soma **todos os
   pedidos** — o atual e os antigos do histórico — com data dentro do período.
   Abre sempre no mês corrente (dia 1 ao último dia); no botão do calendário dá

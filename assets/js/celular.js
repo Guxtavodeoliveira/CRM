@@ -12,6 +12,11 @@
    - etapas: uma fileira de botões com o nome de cada etapa e
      quantos negócios ela tem. Tocar leva até a etapa; deslizar o
      funil para o lado marca a etapa que está na tela.
+   - tabelas dos relatórios e da ficha do pedido: no celular cada
+     linha vira um cartão, com o nome do campo em cima do valor.
+     O nome vem do cabeçalho da tabela; aqui ele é copiado para
+     cada célula (data-r) sempre que o relatório ou a ficha é
+     desenhado. No computador o atributo não muda nada.
 
    No computador nada disso aparece.
    ========================================================= */
@@ -19,6 +24,8 @@
 const MQ_CELULAR = window.matchMedia ? matchMedia("(max-width: 820px)") : { matches: false, addEventListener(){} };
 
 function ligarCelular(){
+  vigiarTabelasCelular();
+
   const btn = document.getElementById("maisBtn");
   if(btn) btn.onclick = () => abrirFerramentasCelular(!document.body.classList.contains("toolbar-aberta"));
 
@@ -95,5 +102,43 @@ function marcarEtapaNaTela(){
     }
     b.classList.toggle("on", on);
     b.setAttribute("aria-current", on ? "true" : "false");
+  });
+}
+
+/* ---------- tabelas em cartões (relatórios e ficha do pedido) ---------- */
+/** Copia o nome de cada coluna do cabeçalho para as células
+    (atributo data-r), que o CSS mostra em cima do valor no celular.
+    Célula que junta colunas (colspan) é título de grupo: fica sem nome. */
+function rotularTabelasCelular(raiz){
+  if(!raiz) return;
+  raiz.querySelectorAll("table.rel-tab").forEach(tab => {
+    const cab = tab.querySelector(":scope > thead > tr");
+    if(!cab) return;
+    const nomes = [];
+    cab.querySelectorAll("th").forEach(th => {
+      const n = Math.max(1, th.colSpan || 1);
+      for(let i = 0; i < n; i++) nomes.push(th.textContent.trim());
+    });
+    tab.querySelectorAll(":scope > tbody > tr").forEach(tr => {   // ":scope >": a ficha fica dentro de outra tabela (a da folha)
+      let col = 0;
+      Array.from(tr.children).forEach(td => {
+        const n = Math.max(1, td.colSpan || 1);
+        if(n === 1 && nomes[col] && !td.hasAttribute("data-r")) td.setAttribute("data-r", nomes[col]);
+        col += n;
+      });
+    });
+  });
+}
+
+/** O relatório e a ficha são redesenhados a cada filtro ou troca de
+    via; um vigia em cada caixa rotula as tabelas novas na hora. */
+function vigiarTabelasCelular(){
+  if(typeof MutationObserver === "undefined") return;
+  ["relContent", "fichaContent"].forEach(id => {
+    const box = document.getElementById(id);
+    if(!box || box.dataset.rotulosLigado) return;
+    box.dataset.rotulosLigado = "1";
+    new MutationObserver(() => rotularTabelasCelular(box)).observe(box, { childList: true, subtree: true });
+    rotularTabelasCelular(box);
   });
 }
