@@ -101,7 +101,7 @@ prioridade. Uma linha roxa mostra onde ele vai entrar. A ordem fica salva no arq
 então ela volta igual quando você reabrir ou migrar de computador. Arrastando para outra
 coluna, ele também entra na altura em que você soltar.
 
-**Segmentos** (botão na barra, ao lado de *Relatórios*)
+**Segmentos** (menu *Cadastros* da barra)
 Cada funil tem a sua própria lista de segmentos — no funil da PRICOREL pode ser
 *Sublimação*, *Esporte*, *Confecção*; no da NST Print pode ser outra lista, ou
 nenhuma. Em *Segmentos* você escreve o nome, escolhe uma das 8 cores e clica em
@@ -123,7 +123,7 @@ confirmar, ele só sai desses negócios — nada mais é apagado.
 - Os três filtros valem juntos, e o filtro só esconde cartões na tela — nenhum
   dado é alterado. *Limpar filtros* volta tudo.
 
-**Produtos** (botão na barra, ao lado de *Segmentos*)
+**Produtos** (menu *Cadastros* da barra)
 A sua tabela de preços, uma para cada funil. Você monta em três níveis: **linha**
 (Papel para sublimação), **sublinha** (Fast Dry, High Tack) e **produto**. Cada
 produto tem **preço mínimo (vermelho)**, **médio (marrom)** e **máximo (verde)**,
@@ -212,13 +212,28 @@ Registra o que o cliente efetivamente fechou.
     o nome **`<razão social> <AAAAMMDD de hoje>`** (ex.:
     `SAINT LEEZ COMPANY LTDA 20261209.pdf`; sem razão social, usa o nome
     fantasia). **Imprimir** abre a impressão do navegador, para papel.
-  - **Efetivar pedido** (botão verde): baixa a **via do fornecedor** e abre o
-    WhatsApp Web na conversa do fornecedor (+55 47 9902-6317) com a mensagem
-    pronta — pedido, pagamento, frete, e-mail para NF/boletos (com cópia para
-    o seu) e observações (os comentários do pedido). É só arrastar o PDF e
-    apertar Enter. Número e e-mail de cópia ficam em `assets/js/config.js`.
-- **Frete** em cada pedido, ao lado da forma de pagamento (sugestões: CIF, FOB,
-  retira na fábrica). Aparece no pedido, no PDF e na mensagem do WhatsApp.
+  - **Efetivar pedido** (botão verde, na via do fornecedor): baixa a **via do
+    fornecedor** e abre o WhatsApp Web na conversa do fornecedor
+    (+55 47 9902-6317) com a mensagem pronta — pedido, pagamento, frete,
+    transportadora, e-mail para NF/boletos (com cópia para o seu) e
+    observações (os comentários do pedido). É só arrastar o PDF e apertar
+    Enter. Número e e-mail de cópia ficam em `assets/js/config.js`.
+  - **Orçamento** (botão verde, na via do cliente): baixa a **via do cliente**
+    e abre o WhatsApp **do cliente** (o WhatsApp do cadastro; sem ele, o
+    celular ou o telefone) com o orçamento pronto: itens, total, pagamento
+    (no PIX: chave, banco e favorecido), frete numa parte separada e
+    **TOTAL A PAGAR** (no FOB, **TOTAL A PAGAR COM FRETE**).
+- **Pagamento** em cada pedido: PIX (escolhe a chave), Dinheiro, Cartão de
+  crédito (à vista até 12x) ou Boleto (escolhe o prazo). As chaves PIX e os
+  prazos de boleto você cadastra em *Cadastros › Formas de pagamento* (cada
+  funil tem os seus); dá para criar um prazo ou uma chave nova direto do pedido.
+- **Frete** em cada pedido: **CIF** (o cliente paga direto à transportadora, na
+  entrega; valor opcional), **FOB** (você orça, vai na nota e o cliente paga no
+  1º boleto — ou junto no pagamento, se não for boleto) ou **Retira na
+  fábrica**, mais a transportadora (cadastro em *Cadastros › Transportadoras*,
+  cada funil com as suas). **O frete nunca entra nas vendas nem na comissão**;
+  no FOB ele soma no **total a pagar** do cliente (ficha, PDF e mensagem).
+  Pedidos antigos continuam com o texto que já tinham.
 - **Comentários em cada pedido**, igual às atividades: prazo de entrega, combinação de
   frete, atraso da transportadora, o que for.
 - Você pode **editar** um pedido depois (mantém o número e os comentários) ou excluí-lo.
@@ -270,6 +285,7 @@ assets/js/relatorios.js  relatórios, impressão em PDF e Excel
 assets/js/segmentos.js   segmentos do negócio, etiquetas no cartão e filtro
 assets/js/produtos.js    tabela de preços do funil (linhas, sublinhas, produtos)
 assets/js/precos-cliente.js  preços combinados com cada cliente (janela no cadastro + pedido)
+assets/js/frete-pagamento.js transportadoras, formas de pagamento e os blocos Pagamento/Frete do pedido
 assets/js/ordenacao.js   ordenação dos cartões dentro de cada etapa
 img/                  logo, favicon e ícones
 banco/                schema.sql, as migrações .sql e migrar.js (Supabase)
@@ -288,7 +304,7 @@ Os dois botões **AGENDOR** na barra de ferramentas geram planilhas `.xlsx`:
   `exemplo-importacao-negocios.xlsx`: uma aba chamada `Negócios` com as 16 colunas na
   ordem exata. É este que você joga no importador do Agendor. Respeita o filtro e a busca
   ativos na tela, então dá para importar em lotes.
-- **Cadastros** → planilha de conferência com três abas (Empresas, Pessoas, Atividades),
+- **Clientes** → planilha de conferência com três abas (Empresas, Pessoas, Atividades),
   contendo tudo o que o modelo de negócios **não** carrega. Não é para importar: serve para
   você não perder nada e conferir depois.
 

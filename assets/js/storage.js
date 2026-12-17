@@ -35,6 +35,9 @@ function dadosPadrao(){
     linhasProduto: [],                 // linhas e sublinhas da tabela de preços
     produtos: [],                      // produtos do funil, com mínimo/médio/máximo
     precosCliente: [],                 // preço combinado com cada cliente, por produto
+    transportadoras: [],               // transportadoras do funil (frete dos pedidos)
+    pixes: [],                         // chaves PIX do funil
+    prazosBoleto: [],                  // prazos de boleto do funil ("30/45/60")
     cards: []
   };
 }
@@ -161,6 +164,8 @@ function normalizar(raw){
       })) : [],
       formaPagamento: p.formaPagamento || "",
       frete: p.frete || "",
+      pagamento: (typeof normalizarPagamento === "function") ? normalizarPagamento(p.pagamento) : (p.pagamento || null),
+      freteInfo: (typeof normalizarFreteInfo === "function") ? normalizarFreteInfo(p.freteInfo) : (p.freteInfo || null),
       comissaoPct: Number(p.comissaoPct) || 0,
       atual: !!p.atual,
       comentarios: Array.isArray(p.comentarios) ? p.comentarios.map(k => ({
@@ -214,6 +219,9 @@ function normalizar(raw){
 
   if(!d.usuario) d.usuario = "Eu";
   if(!d.listas.responsaveis.length) d.listas.responsaveis = [d.usuario];
+
+  /* transportadoras, chaves PIX e prazos de boleto do funil */
+  if(typeof normalizarListasFretePag === "function") normalizarListasFretePag(raw, d);
 
   /* preços do cliente: só fica o que aponta para um cliente e um
      produto que existem, e no máximo um preço por cliente+produto */

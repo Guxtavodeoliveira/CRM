@@ -96,7 +96,7 @@ function montar(modo, tabelas){
 
   const arquivos = ["config.js","auth.js","util.js","storage.js","banco.js","board.js",
                     "empresa.js","negocio.js","pedidos.js","pdf-pedido.js","relatorios.js","vendas-periodo.js","celular.js",
-                    "segmentos.js","produtos.js","precos-cliente.js","ordenacao.js","agenda.js",
+                    "segmentos.js","produtos.js","precos-cliente.js","frete-pagamento.js","ordenacao.js","agenda.js",
                     "exportar-agendor.js","usuario.js","main.js"];
   let codigo = "const location = window.__loc;\n" +
     arquivos.map(f => fs.readFileSync(RAIZ + "assets/js/" + f, "utf8")).join("\n;\n");
@@ -131,6 +131,8 @@ const ID = {
 };
 const TABELAS = {
   funis:[{id:"F1", nome:"NST Print", representada_id:"R1"}],
+  // funil que já tem formas de pagamento (sem isso o CRM cria os prazos padrão e os grava)
+  pagamento_opcoes:[{id:"88888888-8888-4888-8888-888888888888", funil_id:"F1", tipo:"boleto", prazo:"30", posicao:0}],
   etapas:[{id:ID.et1, nome:"Contato Iniciado", posicao:0, funil_id:"F1"},
           {id:ID.et2, nome:"Cliente Comprador", posicao:1, funil_id:"F1"}],
   negocios:[{id:ID.neg, cliente_id:ID.cli, etapa_id:ID.et1, numero:5, valor:0,

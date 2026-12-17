@@ -147,6 +147,45 @@ async function lerPrecosCliente(funilId){
 }
 
 /* =========================================================
+   TRANSPORTADORAS e FORMAS DE PAGAMENTO — tabelas novas
+   (banco/atualizar-frete-pagamento.sql). Sem elas o CRM segue
+   normal: as janelas ficam só para consulta e avisam o SQL.
+   ========================================================= */
+let temFretePag = true;
+let avisouFretePag = false;
+
+function faltaTabelaFretePag(e){
+  const msg = ((e && e.message) || "") + " " + ((e && e.details) || "") + " " + ((e && e.hint) || "");
+  return /transportadoras|pagamento_opcoes/i.test(msg) || (e && (e.code === "42P01" || e.code === "PGRST205"));
+}
+function avisarFretePag(){
+  if(avisouFretePag) return;
+  avisouFretePag = true;
+  toast("Transportadoras e formas de pagamento ainda não vão para a nuvem: rode o arquivo banco/atualizar-frete-pagamento.sql no Supabase.", "err");
+}
+
+/** Lê transportadoras e opções de pagamento do funil. Nunca derruba o CRM. */
+async function lerFretePag(funilId){
+  try{
+    const [t, o] = await Promise.all([
+      lerTudo(() => sb.from("transportadoras").select("*").eq("funil_id", funilId)),
+      lerTudo(() => sb.from("pagamento_opcoes").select("*").eq("funil_id", funilId))
+    ]);
+    if(t.error || o.error) throw (t.error || o.error);
+    return { transp: t.data || [], opcoes: o.data || [] };
+  }catch(e){
+    temFretePag = false;
+    console.warn("transportadoras/formas de pagamento não carregaram:", (e && e.message) || e);
+    return null;
+  }
+}
+
+/** No banco, sem as tabelas novas, o que se cadastrasse se perderia. */
+function fretePagBloqueado(){
+  return typeof modoBanco !== "undefined" && modoBanco && !temFretePag;
+}
+
+/* =========================================================
    CARREGAR
    ========================================================= */
 
@@ -247,6 +286,7 @@ async function carregarDoBanco(){
 
   const prod = await lerProdutos(funilAtual.id);
   const precosCli = temProdutos ? await lerPrecosCliente(funilAtual.id) : [];
+  const fretePag = await lerFretePag(funilAtual.id);
   if(!temProdutos) temPrecosCliente = false;
 
   const perfil = await carregarPerfil();
@@ -322,6 +362,7 @@ async function carregarDoBanco(){
         pedidos: (pedPorNeg[n.id]||[]).map(p => ({
           id:p.id, numero:p.numero, data:p.data || "",
           formaPagamento:p.forma_pagamento||"", frete:p.frete||"", comissaoPct:Number(p.comissao_pct)||0,
+          pagamento: normalizarPagamento(p.pagamento), freteInfo: normalizarFreteInfo(p.frete_info),
           atual:!!p.atual,
           itens: (itensPorPed[p.id]||[]).map(i => ({
             id:i.id, produto:i.produto||"",
@@ -344,7 +385,19 @@ async function carregarDoBanco(){
     id: r.id, clienteId: r.cliente_id, produtoId: r.produto_id, preco: Number(r.preco) || 0
   })), d);
 
+  // transportadoras, chaves PIX e prazos de boleto do funil
+  const fp = fretePag || { transp: [], opcoes: [] };
+  const porPos = (a, b) => (a.posicao || 0) - (b.posicao || 0);
+  d.transportadoras = fp.transp.slice().sort(porPos).map(t => normalizarTransportadora({ ...t, observacao: t.observacao })).filter(t => t.nome);
+  d.pixes = fp.opcoes.filter(o => o.tipo === "pix").sort(porPos).map(o => normalizarPix(o)).filter(x => x.chave);
+  d.prazosBoleto = fp.opcoes.filter(o => o.tipo === "boleto").sort(porPos)
+    .map(o => ({ id: o.id, prazo: normalizarPrazo(o.prazo) })).filter(x => x.prazo);
+
   fotoAnterior = JSON.parse(JSON.stringify(d));
+
+  // funil sem nenhuma opção de pagamento: começa com os prazos padrão
+  // (entram depois da foto, para irem ao banco no próximo salvamento)
+  if(fretePag && !fp.opcoes.length) d.prazosBoleto = PRAZOS_PADRAO.map(prazo => ({ id: uid(), prazo }));
   return d;
 }
 
@@ -471,25 +524,39 @@ function achatar(cards, extrair){
    --------------------------------------------------------- */
 let bancoTemFrete = null;       // null = ainda não sabe; true/false
 let avisouSemFrete = false;
+let avisouSemPagFrete = false;
+const pedidoSemColunas = new Set();   // colunas que o banco ainda não tem
 
-function erroColunaFrete(error){
+/** Qual coluna opcional do pedido o erro diz que falta ("frete_info" antes de "frete"). */
+function colunaPedidoQueFalta(error){
   const t = ((error && (error.message || "")) + " " + (error && (error.details || ""))).toLowerCase();
-  return t.includes("frete") && (t.includes("column") || t.includes("coluna") || (error && (error.code === "PGRST204" || error.code === "42703")));
+  const ehColuna = t.includes("column") || t.includes("coluna") || (error && (error.code === "PGRST204" || error.code === "42703"));
+  if(!ehColuna) return "";
+  return ["frete_info", "pagamento", "frete"].find(c => new RegExp("\\b" + c + "\\b").test(t)) || "";
 }
+function erroColunaFrete(error){ return colunaPedidoQueFalta(error) === "frete"; }
 
 async function gravarPedidos(linhas){
-  const semFrete = () => linhas.map(({ frete, ...resto }) => resto);
-  if(bancoTemFrete !== false){
-    const { error } = await sb.from("pedidos").upsert(linhas);
-    if(!error){ bancoTemFrete = true; return; }
-    if(!erroColunaFrete(error)) throw error;
-    bancoTemFrete = false;
-  }
-  const { error } = await sb.from("pedidos").upsert(semFrete());
-  if(error) throw error;
-  if(!avisouSemFrete && linhas.some(l => l.frete)){
-    avisouSemFrete = true;
-    toast("O frete não foi salvo no banco: falta rodar o SQL banco/atualizar-frete.sql no Supabase (o resto do pedido foi salvo).", "err");
+  for(let tentativa = 0; tentativa < 4; tentativa++){
+    const envio = linhas.map(l => { const o = { ...l }; pedidoSemColunas.forEach(c => delete o[c]); return o; });
+    const { error } = await sb.from("pedidos").upsert(envio);
+    if(!error){
+      bancoTemFrete = !pedidoSemColunas.has("frete");
+      if(pedidoSemColunas.has("frete") && !avisouSemFrete && linhas.some(l => l.frete)){
+        avisouSemFrete = true;
+        toast("O frete não foi salvo no banco: falta rodar o SQL banco/atualizar-frete.sql no Supabase (o resto do pedido foi salvo).", "err");
+      }
+      if((pedidoSemColunas.has("pagamento") || pedidoSemColunas.has("frete_info")) && !avisouSemPagFrete
+         && linhas.some(l => l.pagamento || l.frete_info)){
+        avisouSemPagFrete = true;
+        toast("A forma de pagamento e o frete detalhados foram salvos só como texto: falta rodar o SQL banco/atualizar-frete-pagamento.sql no Supabase.", "err");
+      }
+      return;
+    }
+    const col = colunaPedidoQueFalta(error);
+    if(!col || pedidoSemColunas.has(col)) throw error;
+    pedidoSemColunas.add(col);
+    if(col === "frete") bancoTemFrete = false;
   }
 }
 
@@ -557,6 +624,8 @@ async function sincronizar(){
       numero:p.numero || 1, data: dataOuNulo(p.data),
       forma_pagamento:p.formaPagamento||"", comissao_pct:Number(p.comissaoPct)||0,
       frete:p.frete||"",
+      pagamento: p.pagamento || null,
+      frete_info: p.freteInfo || null,
       atual: !!p.atual,
       criado_em: horaOuNulo(p.criadoEm) || new Date().toISOString(),
       atualizado_em: new Date().toISOString()
@@ -631,6 +700,9 @@ async function sincronizar(){
     /* preços do cliente: depois dos produtos e dos clientes novos
        (o preço aponta para os dois) e antes dos excluídos */
     await gravarPrecosCliente(antes, agora, own, fid);
+
+    /* transportadoras, chaves PIX e prazos de boleto do funil */
+    await gravarFretePag(antes, agora, own, fid);
     // negócios e clientes excluídos: por último, para não derrubar filhos antes
     if(dNeg.apagar.length){
       const { error } = await sb.from("negocios").delete().in("id", dNeg.apagar);
@@ -779,6 +851,37 @@ async function gravarPrecosCliente(antes, agora, own, fid){
     }
   }catch(e){
     if(faltaTabelaPrecosCliente(e)){ temPrecosCliente = false; avisarPrecosCliente(); return; }
+    throw e;
+  }
+}
+
+async function gravarFretePag(antes, agora, own, fid){
+  const agoraIso = new Date().toISOString();
+  const dT = diferenca(antes.transportadoras || [], agora.transportadoras || [], (t, i) => ({
+    id: t.id, owner_id: own, funil_id: fid, nome: t.nome || "", cnpj: t.cnpj || "", telefone: t.telefone || "",
+    whatsapp: t.whatsapp || "", email: t.email || "", site: t.site || "", contato: t.contato || "",
+    cidade: t.cidade || "", estado: t.estado || "", observacao: t.observacao || "", posicao: i || 0,
+    atualizado_em: agoraIso
+  }));
+  const opcoes = d => [
+    ...(d.pixes || []).map((x, i) => ({ ...x, _tipo: "pix", _pos: i })),
+    ...(d.prazosBoleto || []).map((x, i) => ({ ...x, _tipo: "boleto", _pos: i }))
+  ];
+  const dO = diferenca(opcoes(antes), opcoes(agora), o => ({
+    id: o.id, owner_id: own, funil_id: fid, tipo: o._tipo,
+    chave: o.chave || "", banco: o.banco || "", nome: o.nome || "", prazo: o.prazo || "",
+    posicao: o._pos || 0, atualizado_em: agoraIso
+  }));
+  const nada = !dT.gravar.length && !dT.apagar.length && !dO.gravar.length && !dO.apagar.length;
+  if(nada) return;
+  if(!temFretePag){ avisarFretePag(); return; }
+  try{
+    if(dT.apagar.length){ const { error } = await sb.from("transportadoras").delete().in("id", dT.apagar); if(error) throw error; }
+    if(dO.apagar.length){ const { error } = await sb.from("pagamento_opcoes").delete().in("id", dO.apagar); if(error) throw error; }
+    if(dT.gravar.length){ const { error } = await sb.from("transportadoras").upsert(dT.gravar); if(error) throw error; }
+    if(dO.gravar.length){ const { error } = await sb.from("pagamento_opcoes").upsert(dO.gravar); if(error) throw error; }
+  }catch(e){
+    if(faltaTabelaFretePag(e)){ temFretePag = false; avisarFretePag(); return; }
     throw e;
   }
 }

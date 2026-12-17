@@ -15,7 +15,57 @@ tem uma versão mais nova". Para atualizar a pasta, peça no chat ou rode
 
 ---
 
-## Esta versão precisa de 1 SQL no Supabase (Preços do cliente)
+## Esta versão precisa de 1 SQL no Supabase (Frete e formas de pagamento)
+
+Rode **uma vez** o arquivo `banco/atualizar-frete-pagamento.sql` (mesmo jeito
+de sempre: Supabase → SQL Editor → New query → colar tudo → Run). Tem que
+aparecer **Success** e 4 linhas: `transportadoras`, `pagamento_opcoes`,
+`pedidos.pagamento` e `pedidos.frete_info`. Depois **Ctrl+Shift+R** no CRM.
+
+Enquanto não rodar: o CRM funciona, mas as janelas de Transportadoras e Formas
+de pagamento ficam só para consulta, e no pedido o pagamento/frete ficam
+gravados só como texto (aparece um aviso). Se ainda não rodou o SQL dos Preços
+do cliente (versão anterior), rode os dois.
+
+---
+
+## O que mudou nesta versão — Frete, transportadoras, formas de pagamento e Orçamento
+
+- **Menu Cadastros** na barra: junta Segmentos, Produtos, **Transportadoras** e
+  **Formas de pagamento** (cada funil tem os seus). A planilha que se chamava
+  *Cadastros* agora se chama **Clientes**.
+- **Transportadoras:** lista com busca e ficha (nome, CNPJ, telefone, WhatsApp,
+  e-mail, site, contato, cidade/UF, observações; só o nome é obrigatório).
+- **Formas de pagamento:** PIX (você cadastra chave, banco e favorecido),
+  Dinheiro, Cartão de crédito (à vista até 12x, automático) e Boleto (você
+  cadastra os prazos digitando só os números — `30 45 60` vira **30/45/60 dias**).
+  Já vem com 30, 30/45, 30/45/60, 30/60 e 30/45/60/90.
+- **No pedido**, dois blocos novos:
+  - **Pagamento**: escolhe a forma e, ao lado, o prazo / as parcelas / a chave
+    PIX. Dá para criar um prazo ou uma chave nova sem sair do pedido.
+  - **Frete**: CIF, FOB ou Retira na fábrica, o valor e a transportadora (com
+    "+ Nova transportadora" e "Gerenciar").
+  - O total mostra *Total do pedido* (só produtos — vendas e comissão) e, no
+    FOB, *Total a pagar com frete*.
+- **Ficha e PDF:** no FOB, os totais viram *Total do pedido · Frete (FOB) ·
+  Total a pagar com frete*; no CIF, *Total a pagar* (sem frete). Na parte
+  "Pagamento e frete" aparecem a forma (no PIX: chave, banco e favorecido), o
+  frete por extenso e a transportadora. Na via do fornecedor, o FOB vem com
+  "lançar no campo de frete da NF e cobrar no 1º boleto" e a transportadora com
+  e-mail.
+- **Botão Orçamento** (via do cliente): baixa o PDF do cliente e abre o
+  WhatsApp **do cliente** com o orçamento pronto (itens, total, pagamento, o
+  frete numa parte separada e **TOTAL A PAGAR** / **TOTAL A PAGAR COM FRETE**).
+  O **Efetivar pedido** continua na via do fornecedor, agora com o frete
+  detalhado e a transportadora.
+- **O frete nunca entra nas vendas nem na comissão.** Pedidos antigos continuam
+  com o texto que já tinham (e o PDF deles mostra esse texto).
+- O pedido guarda uma cópia da chave PIX e da transportadora: mudar ou apagar o
+  cadastro depois não estraga pedido já lançado.
+
+---
+
+## Versão anterior — Preços do cliente
 
 Rode **uma vez** o arquivo `banco/atualizar-precos-cliente.sql`:
 
@@ -30,9 +80,7 @@ Enquanto o SQL não for rodado, o CRM funciona normal; só a janela *Preços do
 cliente* fica para consulta, com um aviso, para você não digitar preço que se
 perderia. Rodar de novo não estraga nada.
 
----
 
-## O que mudou nesta versão — Preços do cliente
 
 O produto não tem preço fixo: você tem o mínimo e o máximo, e com cada cliente
 negocia um valor dentro disso. Agora esse valor fica guardado no cliente.

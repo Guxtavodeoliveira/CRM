@@ -2100,3 +2100,77 @@ select.inp{appearance:none;}
   .pc-campo .inp{font-size:16px;text-align:left;padding:10px 12px;}
   .pc-fora{text-align:left;}
 }
+
+/* =========================================================
+   FRETE E PAGAMENTO (frete-pagamento.js)
+   Blocos "Pagamento" e "Frete" do pedido, janelas de
+   transportadoras e de formas de pagamento.
+   ========================================================= */
+#transpOverlay, #pagOverlay{z-index:140;}
+#transpFichaOverlay, #pixOverlay{z-index:142;}
+
+.pb-box{margin-top:14px;border:1px solid var(--line);border-radius:var(--r-lg);padding:12px 14px;background:#FCFBF8;}
+.pb-box + .pb-box{margin-top:12px;}
+.pb-tit{display:flex;align-items:center;gap:7px;font-weight:800;font-size:13px;color:var(--ink);margin-bottom:10px;}
+.pb-tit svg{color:var(--brand);}
+.pb-grade{display:grid;grid-template-columns:auto 1fr;gap:12px 16px;align-items:end;}
+.pb-grade.frete{grid-template-columns:auto 160px 1fr;}
+.pb-tipos{display:inline-flex;flex-wrap:wrap;}
+.pb-tipos button{padding:8px 12px;}
+.pb-ger{float:right;font-weight:600;color:var(--brand);font-size:11.5px;text-decoration:none;}
+.pb-ger:hover{text-decoration:underline;}
+.pb-info{margin-top:10px;font-size:12.5px;color:var(--ink-2);}
+.pb-info span{color:var(--muted);}
+#pagInfo{background:#fff;border:1px dashed var(--line);border-radius:var(--r);padding:8px 10px;}
+.ped-total-linha.frete .ped-total-lbl{color:var(--ink-2);}
+.ped-total-val.frete{font-size:17px;color:var(--ink);}
+
+.tr-topo{display:flex;gap:10px;align-items:center;padding:16px 0 12px;}
+.tr-topo .pr-busca{flex:1;padding:0;}
+.tr-lista{border:1px solid var(--line);border-radius:var(--r-lg);overflow:hidden;background:#fff;margin-bottom:16px;}
+.tr-lista .empty-state{padding:26px 14px;}
+.tr-item{display:flex;align-items:center;gap:12px;padding:11px 14px;border-top:1px solid var(--line-2);}
+.tr-item:first-child{border-top:none;}
+.tr-av{width:34px;height:34px;border-radius:9px;background:var(--brand-50);color:var(--brand);display:grid;place-items:center;flex:none;}
+.tr-info{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;}
+.tr-info b{font-size:14px;color:var(--ink);}
+.tr-info span{font-size:12.5px;color:var(--muted);overflow-wrap:anywhere;}
+.tr-acts{opacity:1;flex:none;}
+.tf-cid{grid-template-columns:1fr 72px;gap:12px;}
+
+.pg-bloco{border:1px solid var(--line);border-radius:var(--r-lg);background:#fff;margin-top:14px;overflow:hidden;}
+.pg-cab{display:flex;align-items:center;gap:10px;padding:12px 14px;background:#FCFBF8;}
+.pg-bloco .pg-corpo{border-top:1px solid var(--line-2);padding:12px 14px;}
+.pg-ic{width:32px;height:32px;border-radius:9px;background:var(--brand-50);color:var(--brand);display:grid;place-items:center;flex:none;}
+.pg-cab b{font-size:14px;color:var(--ink);}
+.pg-cab i{font-style:normal;font-size:12px;color:var(--muted);display:block;}
+.pg-cab .fixo{margin-left:auto;font-size:10.5px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--muted-2);text-align:right;}
+.pg-pix{display:flex;align-items:center;gap:12px;padding:8px 0;border-top:1px solid var(--line-2);font-size:13px;}
+.pg-pix:first-child{border-top:none;padding-top:0;}
+.pg-pix-txt{flex:1;min-width:0;overflow-wrap:anywhere;}
+.pg-pix .k{font-weight:700;color:var(--ink);}
+.pg-pix .d{color:var(--muted);}
+.pg-chips{display:flex;flex-wrap:wrap;gap:6px;}
+.pg-chip{display:inline-flex;align-items:center;gap:4px;padding:5px 6px 5px 10px;border-radius:999px;background:var(--brand-50);color:var(--brand-700);font-size:12.5px;font-weight:700;border:1px solid var(--brand-100);}
+.pg-chip.auto{background:#F4F2EC;color:var(--ink-2);border-color:var(--line);font-weight:600;padding:5px 10px;}
+.pg-x{border:none;background:none;color:inherit;opacity:.55;font-weight:800;font-size:14px;line-height:1;cursor:pointer;padding:0 4px;border-radius:50%;}
+.pg-x:hover{opacity:1;background:rgba(0,0,0,.06);}
+.pg-novo{display:flex;gap:8px;align-items:center;margin-top:12px;flex-wrap:wrap;}
+.pg-novo .inp{max-width:200px;}
+.pg-prev{font-size:12px;color:var(--muted);}
+.pg-prev b{color:var(--ink-2);}
+.pg-vazio{font-size:13px;color:var(--muted);margin:0;}
+.avatar-sq.pix{color:#00a884;}
+
+@media screen and (max-width:820px){
+  .pb-grade, .pb-grade.frete{grid-template-columns:1fr;}
+  .pb-tipos{display:flex;width:100%;}
+  .pb-tipos button{flex:1 1 auto;justify-content:center;font-size:14px;padding:9px 8px;}
+  .tr-topo{flex-wrap:wrap;}
+  .tr-topo .btn{flex:1 1 100%;justify-content:center;min-height:44px;}
+  .tr-item{align-items:flex-start;}
+  .pg-cab .fixo{display:none;}
+  .pg-novo .inp{max-width:none;flex:1 1 100%;}
+  .pg-novo .btn{flex:1 1 auto;justify-content:center;}
+  .pg-x{font-size:18px;padding:2px 6px;}
+}

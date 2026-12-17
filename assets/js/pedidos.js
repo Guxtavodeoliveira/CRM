@@ -156,11 +156,11 @@ function pedidoCard(p, ehAtual){
 
       <div class="ped-pgto">
         <span class="k">Forma de pagamento</span>
-        <span class="v">${p.formaPagamento ? esc(p.formaPagamento) : '<span class="muted">não informada</span>'}</span>
+        <span class="v">${textoPagamento(p) ? esc(textoPagamento(p)) : '<span class="muted">não informada</span>'}</span>
       </div>
       <div class="ped-pgto">
         <span class="k">Frete</span>
-        <span class="v">${p.frete ? esc(p.frete) : '<span class="muted">não informado</span>'}</span>
+        <span class="v">${resumoFrete(p) ? esc(resumoFrete(p)) : '<span class="muted">não informado</span>'}</span>
       </div>
 
       <div class="ped-foot">
@@ -328,8 +328,7 @@ function abrirPedidoModal(card, pedidoId){
   document.getElementById("pedSub").textContent = `${card.numero} · ${card.nome}`;
   document.getElementById("ped_data").value = p ? (p.data || "").slice(0,10)
     : new Date().toISOString().slice(0,10);
-  document.getElementById("ped_pgto").value = p ? (p.formaPagamento || "") : "";
-  document.getElementById("ped_frete").value = p ? (p.frete || "") : "";
+  iniciarBlocosPedido(p);        // blocos Pagamento e Frete (frete-pagamento.js)
   document.getElementById("ped_comis").value = p && p.comissaoPct ? String(p.comissaoPct).replace(".", ",") : "";
 
   pedidoItensTmp = p && (p.itens || []).length
@@ -492,6 +491,7 @@ function atualizarTotais(){
     pct ? `Total comissão (${fmtPct(pct)})` : "Total comissão";
   document.getElementById("pedPecas").textContent =
     `${pedidoItensTmp.length} ${pedidoItensTmp.length === 1 ? "item" : "itens"} · ${pecas.toLocaleString("pt-BR")} un.`;
+  atualizarLinhaFrete();        // "Frete FOB + R$ X · Total a pagar com frete"
 }
 
 /* =========================================================
@@ -657,8 +657,8 @@ async function salvarPedido(){
   }
 
   const data = document.getElementById("ped_data").value;
-  const pgto = document.getElementById("ped_pgto").value.trim();
-  const frete = document.getElementById("ped_frete").value.trim();
+  // pagamento e frete escolhidos nos blocos; o texto curto fica para listas e pedidos antigos
+  const { pagamento, freteInfo, formaPagamento: pgto, frete } = lerBlocosPedido();
   const pct = parsePct(document.getElementById("ped_comis").value);
 
   card.pedidos = card.pedidos || [];
@@ -670,6 +670,8 @@ async function salvarPedido(){
       p.data = data;
       p.formaPagamento = pgto;
       p.frete = frete;
+      p.pagamento = pagamento;
+      p.freteInfo = freteInfo;
       p.comissaoPct = pct;
       p.atualizadoEm = new Date().toISOString();
     }
@@ -680,7 +682,7 @@ async function salvarPedido(){
     const numero = card.pedidos.reduce((m,p) => Math.max(m, p.numero || 0), 0) + 1;
     card.pedidos.push({
       id: uid(), numero, data,
-      itens, formaPagamento: pgto, frete, comissaoPct: pct,
+      itens, formaPagamento: pgto, frete, pagamento, freteInfo, comissaoPct: pct,
       atual: true, comentarios: [],
       criadoEm: new Date().toISOString(),
       criadoPor: dados.usuario,
@@ -861,20 +863,29 @@ function fichaItensETotais(p, comLinha){
             </tbody>
           </table>
 
+          ${freteCobrado(p) > 0 ? `
+          <div class="fi-totais">
+            <div><span>Itens</span><b>${(p.itens||[]).length}</b></div>
+            <div><span>Total do pedido</span><b>${moeda(totalPedido(p))}</b></div>
+            <div><span>Frete (FOB)</span><b>${moeda(freteCobrado(p))}</b></div>
+            <div class="destaque"><span>Total a pagar com frete</span><b>${moeda(totalAPagar(p))}</b></div>
+          </div>` : `
           <div class="fi-totais">
             <div><span>Itens</span><b>${(p.itens||[]).length}</b></div>
             <div><span>Quantidade total</span><b>${pecas.toLocaleString("pt-BR")} un.</b></div>
-            <div class="destaque"><span>Total do pedido</span><b>${moeda(totalPedido(p))}</b></div>
-          </div>`;
+            <div class="destaque"><span>Total a pagar</span><b>${moeda(totalPedido(p))}</b></div>
+          </div>`}`;
 }
 
-function fichaSecaoPagamento(p){
+function fichaSecaoPagamento(p, ehCliente){
+  const tr = textoTransportadora(p, ehCliente);
+  const pares = [...paresPagamento(p), ["Frete", textoFrete(p, ehCliente) || "Não informado"]]
+    .concat(tr ? [["Transportadora", tr]] : []);
   return `
         <div class="fi-secao">
           <h4>Pagamento e frete</h4>
           <div class="fi-grade">
-            <div class="fi-linha"><span>Forma de pagamento</span><b>${p.formaPagamento ? esc(p.formaPagamento) : "Não informada"}</b></div>
-            <div class="fi-linha"><span>Frete</span><b>${p.frete ? esc(p.frete) : "Não informado"}</b></div>
+            ${pares.map(([r, v]) => `<div class="fi-linha"><span>${esc(r)}</span><b>${esc(v)}</b></div>`).join("")}
           </div>
         </div>`;
 }
@@ -944,7 +955,7 @@ function folhaFornecedor(card, p){
             <div class="fi-comis">Comissão do representante: ${esc(fmtPct(p.comissaoPct))} · <b>${moeda(comissaoPedido(p))}</b></div>` : ""}
         </div>
 
-        ${fichaSecaoPagamento(p)}
+        ${fichaSecaoPagamento(p, false)}
         ${fichaSecaoComentarios(p, true)}
         ${fichaFechamento(card, p)}`;
 }
@@ -970,7 +981,7 @@ function folhaCliente(card, p){
           ${fichaItensETotais(p, false)}
         </div>
 
-        ${fichaSecaoPagamento(p)}
+        ${fichaSecaoPagamento(p, true)}
         ${fichaComentCliente ? fichaSecaoComentarios(p, false) : ""}
         ${fichaFechamento(card, p)}`;
 }
@@ -1029,10 +1040,15 @@ function renderFicha(card, p){
       <button class="btn" id="fichaFechar2">Fechar</button>
       <button class="btn" id="fichaPrint" title="Abre a impressão do navegador (papel)">Imprimir</button>
       <button class="btn btn-primary" id="fichaBaixar" title="Baixa o PDF já com o nome ${esc(arquivo)}.pdf">${icon("doc",14,2)} Baixar PDF</button>
-      <button class="btn btn-zap" id="fichaEfetivar" title="Baixa a via do fornecedor e abre o WhatsApp do fornecedor com a mensagem pronta">
+      ${ehCliente
+        ? `<button class="btn btn-zap" id="fichaOrcamento" title="Baixa a via do cliente e abre o WhatsApp do cliente com o orçamento pronto">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.2a9.7 9.7 0 0 0-8.4 14.6L2.3 21.7l5-1.3A9.7 9.7 0 1 0 12 2.2zm0 17.7c-1.5 0-3-.4-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8 8 0 1 1 12 19.9zm4.4-6c-.2-.1-1.4-.7-1.7-.8-.2-.1-.4-.1-.5.1l-.8 1c-.1.2-.3.2-.5.1a6.6 6.6 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.5-.4h-.5a.9.9 0 0 0-.7.3 2.8 2.8 0 0 0-.9 2.1 4.9 4.9 0 0 0 1 2.6 11.2 11.2 0 0 0 4.3 3.8c1.6.7 2.2.7 3 .6a2.6 2.6 0 0 0 1.7-1.2 2.1 2.1 0 0 0 .1-1.2c0-.1-.2-.2-.6-.4z"/></svg>
+        Orçamento
+      </button>`
+        : `<button class="btn btn-zap" id="fichaEfetivar" title="Baixa a via do fornecedor e abre o WhatsApp do fornecedor com a mensagem pronta">
         <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.2a9.7 9.7 0 0 0-8.4 14.6L2.3 21.7l5-1.3A9.7 9.7 0 1 0 12 2.2zm0 17.7c-1.5 0-3-.4-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8 8 0 1 1 12 19.9zm4.4-6c-.2-.1-1.4-.7-1.7-.8-.2-.1-.4-.1-.5.1l-.8 1c-.1.2-.3.2-.5.1a6.6 6.6 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.5-.4h-.5a.9.9 0 0 0-.7.3 2.8 2.8 0 0 0-.9 2.1 4.9 4.9 0 0 0 1 2.6 11.2 11.2 0 0 0 4.3 3.8c1.6.7 2.2.7 3 .6a2.6 2.6 0 0 0 1.7-1.2 2.1 2.1 0 0 0 .1-1.2c0-.1-.2-.2-.6-.4z"/></svg>
         Efetivar pedido
-      </button>
+      </button>`}
     </div>
   `;
 
@@ -1041,7 +1057,10 @@ function renderFicha(card, p){
   document.getElementById("fichaPrint").onclick = () =>
     imprimirFolha("fichaOverlay", { titulo: arquivo, semCabecalho: true });
   document.getElementById("fichaBaixar").onclick = () => baixarPdfFicha(card, p);
-  document.getElementById("fichaEfetivar").onclick = () => efetivarPedido(card, p);
+  const btEf = document.getElementById("fichaEfetivar");
+  if(btEf) btEf.onclick = () => efetivarPedido(card, p);
+  const btOr = document.getElementById("fichaOrcamento");
+  if(btOr) btOr.onclick = () => enviarOrcamento(card, p);
   mostrarPainelEnvio(card, p);
 
   document.querySelectorAll("[data-fivia]").forEach(b => {

@@ -51,6 +51,21 @@ dia (`2026-10-14`) aparece como 14/10, não 13/10. As suítes em jsdom continuam
 abrindo a ficha sem dizer a via, o que cai na via do fornecedor — por isso elas
 não mudaram.
 
+**Frete, transportadoras, formas de pagamento e Orçamento** foram verificados
+em navegador de verdade (60 verificações): menu Cadastros (Segmentos e Produtos
+continuam abrindo), planilha renomeada; transportadoras (obrigatório, sem
+repetir, editar, excluir); formas de pagamento (prazos padrão, digitação
+arrumada, sem repetir, Enter, ×, chave PIX); no pedido, cada forma com o seu
+detalhe, "+ Novo prazo" e "+ Nova transportadora" direto do pedido (por cima),
+CIF/FOB/Retira, total a pagar com frete; vendas e comissão sem frete; pedido
+antigo mantém o texto; cópia da transportadora apagada continua no pedido;
+ficha/PDF do cliente e do fornecedor (pdftotext), Orçamento abrindo o WhatsApp
+do cliente com a mensagem exata, Efetivar com o frete detalhado; CIF + PIX e
+FOB + cartão; recarregar; banco sem o SQL (janelas travadas); celular. A parte
+do banco (Supabase simulado, 18 verificações): só a diferença vai, apaga antes
+de gravar, sem as tabelas não trava nem repete aviso, sem as colunas novas o
+pedido vai como texto, o SQL antigo do frete continua avisando.
+
 Os **Preços do cliente** foram verificados em navegador de verdade (43
 verificações) com dois clientes de nome parecido ("SAINT LEEZ" e "Saint Leez"):
 cada um puxa só o próprio preço no pedido; produto sem preço fica em branco;

@@ -282,10 +282,15 @@ async function gerarPdfPedido(card, p, op){
   const pecas = (p.itens || []).reduce((s, it) => s + (Number(it.quantidade) || 0), 0);
   cabe(58);
   y -= 12;
-  const gapT = 8, wT = (W - 2 * gapT) / 3, hT = 40;
-  [["ITENS", String((p.itens || []).length), false],
-   ["QUANTIDADE TOTAL", pecas.toLocaleString("pt-BR") + " un.", false],
-   ["TOTAL DO PEDIDO", moeda(totalPedido(p)), true]].forEach(([rot, val, dest], j) => {
+  // frete FOB soma no que o cliente paga (nunca nas vendas/comissão)
+  const caixasT = freteCobrado(p) > 0
+    ? [["ITENS", String((p.itens || []).length), false], ["TOTAL DO PEDIDO", moeda(totalPedido(p)), false],
+       ["FRETE (FOB)", moeda(freteCobrado(p)), false], ["TOTAL A PAGAR COM FRETE", moeda(totalAPagar(p)), true]]
+    : [["ITENS", String((p.itens || []).length), false],
+       ["QUANTIDADE TOTAL", pecas.toLocaleString("pt-BR") + " un.", false],
+       ["TOTAL A PAGAR", moeda(totalPedido(p)), true]];
+  const gapT = 8, wT = (W - (caixasT.length - 1) * gapT) / caixasT.length, hT = 40;
+  caixasT.forEach(([rot, val, dest], j) => {
     const x = L + j * (wT + gapT);
     caixa(x, y - hT, wT, hT, dest ? PDF_COR.destaque : null, dest ? PDF_COR.destaqueBorda : PDF_COR.line);
     escrever(rot, x + 10, y - 13, { f: FB, t: 7, c: PDF_COR.muted });
@@ -303,7 +308,8 @@ async function gerarPdfPedido(card, p, op){
 
   /* ---- pagamento e frete ---- */
   secao("Pagamento e frete");
-  grade([["Forma de pagamento", p.formaPagamento || "Não informada"], ["Frete", p.frete || "Não informado"]]);
+  grade([...paresPagamento(p), ["Frete", textoFrete(p, ehCliente) || "Não informado"],
+         ["Transportadora", textoTransportadora(p, ehCliente)]]);
 
   /* ---- comentários ---- */
   if(!ehCliente || op.comentarios){
@@ -395,8 +401,8 @@ function mensagemPedidoEfetivado(card, p, nomePdf){
   return [
     "*🤑NOVO PEDIDO EFETIVADO🤑*",
     `*Pedido:* ${nomePdf}`,
-    `*Pagamento:* ${p.formaPagamento || "não informado"}`,
-    `*Frete:* ${p.frete || "não informado"}`,
+    `*Pagamento:* ${textoPagamentoCompleto(p) || "não informado"}`,
+    ...linhasFreteFornecedor(p),
     `*E-mail para envio da NF e/ou boletos:* ${emailNf}`,
     `*Observações:* ${obs.length ? obs.join("\n") : "—"}`
   ].join("\n");
@@ -412,11 +418,11 @@ const ehCelular = () => window.matchMedia && matchMedia("(pointer: coarse)").mat
 
 /** Link que abre a conversa com o texto já escrito. No computador vai
     direto para o WhatsApp Web; no celular, para o aplicativo. */
-function linkWhatsApp(texto){
+function linkWhatsApp(texto, telefone = WHATSAPP_PEDIDOS){
   const t = encodeURIComponent(texto);
-  return ehCelular()
-    ? `https://wa.me/${WHATSAPP_PEDIDOS}?text=${t}`
-    : `https://web.whatsapp.com/send?phone=${WHATSAPP_PEDIDOS}&text=${t}`;
+  const tel = String(telefone || "").replace(/\D/g, "");
+  if(ehCelular()) return tel ? `https://wa.me/${tel}?text=${t}` : `https://wa.me/?text=${t}`;
+  return tel ? `https://web.whatsapp.com/send?phone=${tel}&text=${t}` : `https://web.whatsapp.com/send?text=${t}`;
 }
 
 /* o último envio preparado, para o painel continuar aparecendo na ficha */
@@ -425,8 +431,9 @@ let envioPedido = null;   // { pedidoId, nome, blob, texto, abriu }
 async function efetivarPedido(card, p){
   // avisa do que está faltando antes de mandar para o fornecedor
   const falta = [];
-  if(!String(p.formaPagamento || "").trim()) falta.push("forma de pagamento");
-  if(!String(p.frete || "").trim()) falta.push("frete");
+  if(!textoPagamento(p)) falta.push("forma de pagamento");
+  if(!p.freteInfo && !String(p.frete || "").trim()) falta.push("frete");
+  if(p.freteInfo && p.freteInfo.tipo === "FOB" && !(p.freteInfo.valor > 0)) falta.push("valor do frete (FOB)");
   if(!String(card.email || "").trim()) falta.push("e-mail do cliente");
   if(falta.length){
     const ok = await confirmar(
@@ -434,24 +441,49 @@ async function efetivarPedido(card, p){
       { titulo: "Pedido incompleto", ok: "Mandar assim mesmo" });
     if(!ok) return;
   }
+  await prepararEnvio(card, p, {
+    via: "fornecedor", botao: "fichaEfetivar", telefone: WHATSAPP_PEDIDOS,
+    titulo: `Pedido pronto para o fornecedor · ${telefoneLegivel(WHATSAPP_PEDIDOS)}`,
+    texto: nome => mensagemPedidoEfetivado(card, p, nome)
+  });
+}
 
+/** Botão Orçamento (via do cliente): PDF do cliente + mensagem para o WhatsApp DO CLIENTE. */
+async function enviarOrcamento(card, p){
+  const tel = telefoneWhatsCliente(card);
+  if(!tel){
+    const ok = await confirmar(
+      "Este cliente não tem WhatsApp, celular nem telefone no cadastro. O WhatsApp vai abrir para você escolher o contato.",
+      { titulo: "Sem telefone do cliente", ok: "Abrir assim mesmo" });
+    if(!ok) return;
+  }
+  await prepararEnvio(card, p, {
+    via: "cliente", botao: "fichaOrcamento", telefone: tel,
+    titulo: tel ? `Orçamento pronto para o cliente · ${telefoneLegivel(tel)}` : "Orçamento pronto para o cliente",
+    texto: () => mensagemOrcamento(card, p)
+  });
+}
+
+/** Gera o PDF da via, baixa (ou compartilha no celular) e abre a conversa com o texto. */
+async function prepararEnvio(card, p, destino){
   // a aba do WhatsApp abre já no clique — depois o navegador bloquearia
   const celular = ehCelular();
   const aba = celular ? null : window.open("about:blank", "_blank");
 
-  const btn = document.getElementById("fichaEfetivar");
+  const btn = document.getElementById(destino.botao);
   const antes = btn ? btn.innerHTML : "";
   if(btn){ btn.disabled = true; btn.textContent = "Preparando…"; }
   try{
-    const pdf = await gerarPdfPedido(card, p, opcoesDaFicha("fornecedor"));
-    const texto = mensagemPedidoEfetivado(card, p, pdf.nome);
-    envioPedido = { pedidoId: p.id, nome: pdf.nome, blob: pdf.blob, texto, abriu: false };
+    const pdf = await gerarPdfPedido(card, p, opcoesDaFicha(destino.via));
+    const texto = destino.texto(pdf.nome);
+    envioPedido = { pedidoId: p.id, via: destino.via, nome: pdf.nome, blob: pdf.blob, texto, abriu: false,
+                    telefone: destino.telefone, titulo: destino.titulo };
 
     if(celular && await compartilharPdfETexto(false)){
       envioPedido.compartilhou = true;
     } else {
       baixarBlob(pdf.blob, pdf.nome + ".pdf");
-      const url = linkWhatsApp(texto);
+      const url = linkWhatsApp(texto, destino.telefone);
       if(aba && !aba.closed){
         aba.opener = null;
         aba.location.href = url;
@@ -490,16 +522,16 @@ async function compartilharPdfETexto(avisar = true){
 function mostrarPainelEnvio(card, p){
   const box = document.getElementById("fichaEnvio");
   if(!box) return;
-  if(!envioPedido || envioPedido.pedidoId !== p.id){ box.innerHTML = ""; return; }
+  if(!envioPedido || envioPedido.pedidoId !== p.id || (envioPedido.via && envioPedido.via !== fichaVia)){ box.innerHTML = ""; return; }
   const e = envioPedido;
   const podeCompartilhar = !!(navigator.canShare &&
     navigator.canShare({ files: [new File([""], "x.pdf", { type: "application/pdf" })] }));
   box.innerHTML = `
     <div class="fi-envio">
-      <div class="fi-envio-tit">Pedido pronto para o fornecedor · ${esc(telefoneLegivel(WHATSAPP_PEDIDOS))}</div>
+      <div class="fi-envio-tit">${esc(e.titulo || ("Pedido pronto para o fornecedor · " + telefoneLegivel(WHATSAPP_PEDIDOS)))}</div>
       ${e.compartilhou ? `<p>PDF e mensagem enviados pelo compartilhar do celular.</p>` : `
       <ol>
-        <li>O PDF <b>${esc(e.nome)}.pdf</b> foi baixado (via do fornecedor).</li>
+        <li>O PDF <b>${esc(e.nome)}.pdf</b> foi baixado (via do ${e.via === "cliente" ? "cliente" : "fornecedor"}).</li>
         <li>${e.abriu
           ? "O WhatsApp abriu numa nova aba com a mensagem já escrita."
           : "<b>O navegador bloqueou a nova aba</b> — clique em <i>Abrir WhatsApp</i> aqui embaixo."}</li>
@@ -513,7 +545,7 @@ function mostrarPainelEnvio(card, p){
       </div>
       <details class="fi-envio-msg"><summary>Ver a mensagem</summary><pre>${esc(e.texto)}</pre></details>
     </div>`;
-  box.querySelector("#envAbrir").onclick = () => window.open(linkWhatsApp(e.texto), "_blank", "noopener");
+  box.querySelector("#envAbrir").onclick = () => window.open(linkWhatsApp(e.texto, e.telefone == null ? WHATSAPP_PEDIDOS : e.telefone), "_blank", "noopener");
   box.querySelector("#envBaixar").onclick = () => baixarBlob(e.blob, e.nome + ".pdf");
   box.querySelector("#envCopiar").onclick = async () => {
     try{ await navigator.clipboard.writeText(e.texto); toast("Mensagem copiada."); }

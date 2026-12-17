@@ -233,6 +233,39 @@ create table if not exists precos_cliente (
   unique (cliente_id, produto_id)
 );
 
+-- TRANSPORTADORAS e FORMAS DE PAGAMENTO — cadastros de cada funil
+create table if not exists transportadoras (
+  id            uuid primary key default gen_random_uuid(),
+  owner_id      uuid not null default auth.uid() references auth.users(id) on delete cascade,
+  funil_id      uuid not null references funis(id) on delete cascade,
+  nome          text not null,
+  cnpj          text not null default '',
+  telefone      text not null default '',
+  whatsapp      text not null default '',
+  email         text not null default '',
+  site          text not null default '',
+  contato       text not null default '',
+  cidade        text not null default '',
+  estado        text not null default '',
+  observacao    text not null default '',
+  posicao       int  not null default 0,
+  criado_em     timestamptz not null default now(),
+  atualizado_em timestamptz not null default now()
+);
+create table if not exists pagamento_opcoes (
+  id            uuid primary key default gen_random_uuid(),
+  owner_id      uuid not null default auth.uid() references auth.users(id) on delete cascade,
+  funil_id      uuid not null references funis(id) on delete cascade,
+  tipo          text not null check (tipo in ('pix','boleto')),
+  chave         text not null default '',
+  banco         text not null default '',
+  nome          text not null default '',
+  prazo         text not null default '',
+  posicao       int  not null default 0,
+  criado_em     timestamptz not null default now(),
+  atualizado_em timestamptz not null default now()
+);
+
 -- ---------------------------------------------------------
 -- ATIVIDADES
 -- ---------------------------------------------------------
@@ -263,6 +296,8 @@ create table if not exists pedidos (
   data            date,
   forma_pagamento text default '',
   frete           text default '',
+  pagamento     jsonb,                 -- forma escolhida (PIX + chave, cartão + parcelas, boleto + prazo)
+  frete_info    jsonb,                 -- CIF/FOB/retira, valor e transportadora (nunca entra nas vendas)
   comissao_pct    numeric(6,3) not null default 0,
   atual           boolean not null default false,
   criado_em       timestamptz not null default now(),
@@ -329,6 +364,8 @@ create index if not exists ix_produtos_linha    on produtos (linha_id);
 create index if not exists ix_precos_cli_funil   on precos_cliente (funil_id);
 create index if not exists ix_precos_cli_cliente on precos_cliente (cliente_id);
 create index if not exists ix_precos_cli_produto on precos_cliente (produto_id);
+create index if not exists ix_transp_funil  on transportadoras  (funil_id);
+create index if not exists ix_pagop_funil   on pagamento_opcoes (funil_id);
 create index if not exists ix_segmentos_funil on segmentos (funil_id, posicao);
 create index if not exists ix_segmentos_owner on segmentos (owner_id);
 create index if not exists ix_negseg_negocio  on negocio_segmentos (negocio_id);
@@ -358,7 +395,8 @@ begin
   foreach t in array array['representadas','funis','etapas','clientes','pessoas',
                            'negocios','atividades','pedidos','pedido_itens',
                            'comentarios','opcoes','segmentos','negocio_segmentos',
-                           'linhas_produto','produtos','precos_cliente']
+                           'linhas_produto','produtos','precos_cliente',
+                           'transportadoras','pagamento_opcoes']
   loop
     execute format('alter table %I enable row level security', t);
     execute format('drop policy if exists p_sel on %I', t);

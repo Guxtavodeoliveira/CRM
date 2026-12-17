@@ -70,6 +70,7 @@ ligarCelular();
 ligarSegmentos();
 ligarProdutos();
 ligarPrecosCliente();
+ligarFretePagamento();
 ligarOrdenacao();
 ligarPedidoModal();
 ligarEmpresa();

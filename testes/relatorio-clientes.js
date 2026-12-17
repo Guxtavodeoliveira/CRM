@@ -70,7 +70,7 @@ function montar(){
 
   const arquivos = ["config.js","auth.js","util.js","storage.js","banco.js","board.js",
                     "empresa.js","negocio.js","pedidos.js","pdf-pedido.js","relatorios.js","vendas-periodo.js","celular.js",
-                    "segmentos.js","produtos.js","precos-cliente.js","ordenacao.js","agenda.js",
+                    "segmentos.js","produtos.js","precos-cliente.js","frete-pagamento.js","ordenacao.js","agenda.js",
                     "exportar-agendor.js","usuario.js","main.js"];
   let codigo = "const location = window.__loc;\n" +
     arquivos.map(f => fs.readFileSync(RAIZ + "assets/js/" + f, "utf8")).join("\n;\n");
