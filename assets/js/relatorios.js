@@ -29,6 +29,7 @@ function ligarRelatorios(){
       if(b.dataset.rel === "vendas") abrirRelVendas();
       if(b.dataset.rel === "clientes") abrirRelClientes();
       if(b.dataset.rel === "produtos") abrirRelProdutos();
+      if(b.dataset.rel === "vendidos") abrirRelVendidos();
     };
   });
 }

@@ -50,7 +50,7 @@ function montar(){
   w.localStorage.setItem("kanbanCrmData", fs.readFileSync(FIXTURE, "utf8"));
 
   const arquivos = ["config.js","auth.js","util.js","storage.js","banco.js","board.js",
-                    "empresa.js","negocio.js","pedidos.js","pdf-pedido.js","relatorios.js","vendas-periodo.js","celular.js",
+                    "empresa.js","negocio.js","pedidos.js","pdf-pedido.js","relatorios.js","rel-vendidos.js","vendas-periodo.js","celular.js",
                     "segmentos.js","produtos.js","precos-cliente.js","frete-pagamento.js","ordenacao.js","agenda.js",
                     "exportar-agendor.js","usuario.js","main.js"];
   let codigo = "const location = window.__loc;\n" +

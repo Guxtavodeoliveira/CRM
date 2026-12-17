@@ -2174,3 +2174,7 @@ select.inp{appearance:none;}
   .pg-novo .btn{flex:1 1 auto;justify-content:center;}
   .pg-x{font-size:18px;padding:2px 6px;}
 }
+
+/* relatório Produtos vendidos: produto sem venda no período (quando mostrado) */
+.rel-tab tr.rel-zerado td{color:var(--muted-2);}
+.rel-tab tr.rel-zerado td b{font-weight:600;color:var(--muted);}

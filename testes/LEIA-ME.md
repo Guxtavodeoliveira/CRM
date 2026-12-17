@@ -51,6 +51,12 @@ dia (`2026-10-14`) aparece como 14/10, não 13/10. As suítes em jsdom continuam
 abrindo a ficha sem dizer a via, o que cai na via do fornecedor — por isso elas
 não mudaram.
 
+O relatório **Produtos vendidos** foi verificado em navegador (20 verificações):
+médio pela quantidade (1 a R$ 100 + 9 a R$ 150 = R$ 145), preço em branco fora
+do médio/menor, junção de "Frete"/"FRETE " e de espaços sobrando em Fora do
+cadastro, ordem por linha/sublinha, total igual ao de Vendas e sem o frete FOB,
+caixinhas, períodos, Excel (openpyxl) e cartões no celular.
+
 **Frete, transportadoras, formas de pagamento e Orçamento** foram verificados
 em navegador de verdade (60 verificações): menu Cadastros (Segmentos e Produtos
 continuam abrindo), planilha renomeada; transportadoras (obrigatório, sem

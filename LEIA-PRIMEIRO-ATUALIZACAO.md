@@ -62,6 +62,19 @@ do cliente (versão anterior), rode os dois.
   com o texto que já tinham (e o PDF deles mostra esse texto).
 - O pedido guarda uma cópia da chave PIX e da transportadora: mudar ou apagar o
   cadastro depois não estraga pedido já lançado.
+- **Relatório novo: Produtos vendidos** (botão *Relatórios*). No período que
+  você escolher, mostra por produto: **quantidade vendida, preço médio, maior e
+  menor preço e total vendido**, separado por linha e sublinha.
+  - Médio **pela quantidade** (total ÷ quantidade = o valor real por unidade).
+  - Produto que não vendeu fica escondido (caixinha *mostrar também os não
+    vendidos*).
+  - Item digitado à mão (ou produto renomeado depois) aparece no fim, em
+    **Fora do cadastro**; nomes que só mudam em maiúscula, acento ou espaço
+    juntam numa linha. Entram nos totais, que batem com o de Vendas.
+  - Item com preço em branco conta na quantidade, mas fica fora do médio, do
+    maior e do menor. O frete não entra.
+  - Excel e Imprimir/Salvar PDF, como os outros relatórios; no celular vira
+    cartões.
 
 ---
 

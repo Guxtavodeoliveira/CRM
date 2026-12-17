@@ -159,6 +159,12 @@ porque cada cliente tem a sua negociação.
 **Relatórios** (botão na barra)
 Abre um menu com os relatórios disponíveis.
 
+- **Produtos vendidos**: no período escolhido, por produto, quantidade vendida,
+  preço médio (pela quantidade), maior e menor preço e total vendido, por linha
+  e sublinha. Itens fora do cadastro aparecem no fim (entram nos totais, que
+  batem com o de Vendas); preço em branco não entra no médio/maior/menor; o
+  frete não entra.
+
 - **Vendas e comissões**: escolha o período no calendário (ou use os atalhos:
   este mês, mês passado, últimos 30/90 dias, este ano, tudo). Ele traz todos os
   pedidos do período agrupados por cliente, com data, número do pedido, forma de
@@ -286,6 +292,7 @@ assets/js/segmentos.js   segmentos do negócio, etiquetas no cartão e filtro
 assets/js/produtos.js    tabela de preços do funil (linhas, sublinhas, produtos)
 assets/js/precos-cliente.js  preços combinados com cada cliente (janela no cadastro + pedido)
 assets/js/frete-pagamento.js transportadoras, formas de pagamento e os blocos Pagamento/Frete do pedido
+assets/js/rel-vendidos.js    relatório Produtos vendidos
 assets/js/ordenacao.js   ordenação dos cartões dentro de cada etapa
 img/                  logo, favicon e ícones
 banco/                schema.sql, as migrações .sql e migrar.js (Supabase)
